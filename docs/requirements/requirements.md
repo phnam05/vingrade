@@ -1,0 +1,512 @@
+# VinGrade: requirements specification
+
+Milestone 1 · Version 1.0, 28 December 2026. This Markdown file is the version to edit.
+
+## 1. Purpose and scope
+
+VinGrade is a web app for courses where several graders mark the same student presentation. An instructor sets up the rubric and groups, graders mark independently, and the instructor gives each group one agreed mark with feedback.
+
+The requirements come from a prototype that one team member built and used with a course instructor in two live grading sessions: 32 groups, 97 students, three graders per group. It showed that independent grading works in practice. It also showed what stops the app being used in another course:
+
+- Groups and the rubric are written into the code, so merging two groups meant redeploying the app.
+- Graders sign in with access codes kept in a server setting.
+- Feedback sheets are produced by running a script.
+- Saving a mark overwrites the previous one, with no record of the change.
+- Nothing points out when graders disagree strongly about a group.
+
+After the sessions, the instructor wrote that the app made grading many groups with several graders “very efficient and organised”, compared with their usual text files and separate timer. They “would definitely use it again”, but said it is “essential to have some way to set up the overall marking framework”: groups, graders and presentation order. They also reported that presentations had to pause when a grader lost their connection.
+
+The team will rebuild the app from scratch. Out of scope: student accounts, AI-generated marks, direct Canvas integration, a mobile app, individual marks within a group, and email sent by the system.
+
+## 2. Personas
+
+These personas are fictional. They represent the two roles in the system. Students do not sign in; the instructor sends them their feedback.
+
+### Dr. Mai Tran, instructor
+
+Runs a course of about 100 students, with presentations marked by a small panel. Comfortable with spreadsheets, but does not write code.
+
+- Goals: set up a session alone, settle disagreements quickly, and give every group clear feedback.
+- Frustrations: collecting scores from several people, and depending on a developer to correct a group list.
+
+### Duc Pham, teaching assistant and grader
+
+Marks more than 30 short presentations in a row on a laptop, with little time between groups and unreliable classroom Wi-Fi.
+
+- Goals: choose rubric levels fast, write useful comments, and never lose work.
+- Frustrations: retyping lost comments, and wondering whether seeing a colleague’s marks changed their own.
+
+## 3. Rules the system must follow
+
+| ID | Rule |
+|---|---|
+| BR-1 | Independent grading. A grader cannot see anyone else’s scores, comments or the average for a group until they submit their own mark for it. This includes an instructor who is also grading, and covers every page, including the change history and grader comparison. The number of submitted marks is always visible to the panel. |
+| BR-2 | Drafts are private to the grader who wrote them. |
+| BR-3 | Submitted marks can be revised but not withdrawn or deleted, until the group is finalised. Every revision is recorded, including those made after seeing other marks. |
+| BR-4 | A total is the sum of the criterion scores. The average is the mean of submitted marks only. Results are rounded half up to two decimals. |
+| BR-5 | Disagreement shows a small caution sign when at least two marks are submitted and the highest and lowest totals differ by more than 20% of the rubric maximum (more than 2 points out of 10). It does not block anything. |
+| BR-6 | Every group’s result has two states: Grading and Finalised. An instructor can reopen a finalised result by giving a reason. |
+| BR-7 | The rubric’s structure is locked as soon as any mark, including a draft, exists for the session. Wording can still be corrected, but criteria, levels and points cannot change. |
+| BR-8 | All members of a group receive the same mark. |
+| BR-9 | Finalising. At least one mark must be submitted. The app warns the instructor if an assigned grader has not submitted, but lets them continue. An instructor who is assigned to mark the group must submit their own mark first. |
+| BR-10 | Feedback sheets show the final mark, the score for each criterion and one final comment written by the instructor. They never show grader names or individual graders’ marks. |
+| BR-11 | Grader comparison is a guide, not a verdict. It uses only groups that every compared grader has marked, and it never changes a mark. |
+
+Who can do what within a course
+
+| Action | Instructor | Grader |
+|---|---|---|
+| Set up course, rubric, groups and graders | Yes | No |
+| Mark a group | If assigned | If assigned |
+| See other graders’ submitted marks | Yes (see BR-1) | After submitting (BR-1) |
+| Finalise, reopen, export and download feedback sheets | Yes | No |
+| See the change history and grader comparison | Yes (see BR-1) | No |
+| See a group’s final mark | Yes | After submitting (BR-1) |
+
+## 4. Functional requirements
+
+Priorities use MoSCoW: Must, Should, Could. Source shows where each requirement comes from: Kept (worked in the prototype), Gap (missing or done by hand in the prototype) or New (a team decision).
+
+| ID | The system shall… | Priority | Source | Story |
+|---|---|---|---|---|
+| FR-1 | let an instructor or grader activate an account with a single-use link, sign in and sign out | Must | Gap | US-01 |
+| FR-2 | give each user a role separately in each course | Must | Gap | US-01, 02 |
+| FR-3 | let an instructor create a course and a grading session, and assign graders | Must | Gap | US-02 |
+| FR-4 | let an instructor create a rubric of criteria, each with levels, points and descriptions | Must | Gap | US-03 |
+| FR-5 | import groups from a CSV file, keeping the presentation order and showing all errors before anything is saved | Must | Gap | US-04 |
+| FR-6 | let an instructor move students and merge groups in the app | Must | Gap | US-05 |
+| FR-7 | let a grader choose a level and write a comment for each criterion, plus an overall comment | Must | Kept | US-06 |
+| FR-8 | save drafts automatically and accept a submission only when every criterion is scored | Must | Kept | US-06 |
+| FR-9 | hide other graders’ marks according to BR-1 | Must | Kept | US-07 |
+| FR-10 | show submitted marks and their average | Must | Kept | US-08 |
+| FR-11 | let an instructor write a final comment and finalise a group using the average or their own scores, with a warning about missing marks, and reopen it with a reason | Must | Kept, extended | US-09 |
+| FR-12 | produce a feedback sheet for each finalised group, without grader names | Must | Gap | US-10 |
+| FR-13 | record who changed a mark or result, when, and the old and new values | Must | Gap | US-11 |
+| FR-14 | export results to a CSV file | Must | Kept | US-12 |
+| FR-15 | show an instructor each grader’s progress | Should | New | US-15 |
+| FR-16 | provide a timer for presentation and Q&A time | Could | Kept | US-17 |
+| FR-17 | let an instructor create a password reset link for a grader | Must | Gap | US-01 |
+| FR-18 | create instructor accounts through a setup command run by the team | Must | New | US-01 |
+| FR-19 | compare how strictly graders mark, using the groups they have all marked | Should | New | US-16 |
+| FR-20 | show a caution sign when graders disagree, according to BR-5 | Should | Gap | US-13 |
+| FR-21 | let an instructor read the change history in the app | Should | Gap | US-14 |
+
+## 5. Non-functional requirements
+
+| ID | Quality | Requirement | How we will check it |
+|---|---|---|---|
+| NFR-1 | Access control | The server checks the user’s role and course on every request. Hidden marks are never sent to the browser. | Automated tests for every role and action in the section 3 table, including attempts to reach another course |
+| NFR-2 | Sign-in security | Passwords are stored as Argon2id hashes. After 5 failed sign-ins in 15 minutes, further attempts on that account are refused for 15 minutes. | Automated tests and code review |
+| NFR-3 | Privacy | No real student data in the repository, AI prompts, test data or demo. | Pull request checklist; generated test data only |
+| NFR-4 | Data integrity | A mark change and its history entry are saved together or not at all. | Test that forces a failure between the two |
+| NFR-5 | Reliability | Edits are saved within 2 seconds of the last change. A 60-second connection loss loses no work while the page stays open. | Browser test with the network switched off |
+| NFR-6 | Performance | 95% of requests finish within 500 ms with 10 graders working at once on 100 groups. | Load test on the deployed app |
+| NFR-7 | Usability | A first-time instructor can set up a course, rubric and groups within 15 minutes without help. | Timed trial with at least two people outside the team |
+| NFR-8 | Accessibility | Setup and grading pages meet WCAG 2.2 level AA and can be used with only a keyboard. | Automated scan plus a manual keyboard check |
+| NFR-9 | Compatibility | Works in current Chrome, Edge, Firefox and Safari on a laptop. | Manual check before each release |
+| NFR-10 | Maintainability | Linting, type checking and tests pass on every merge. Line coverage is at least 80%, and all branches are covered in the scoring and permission code. | CI pipeline |
+| NFR-11 | Portability | The app and its database start with one Docker Compose command on a clean machine. | Trial on a machine that has never run the project |
+
+## 6. User stories and acceptance criteria
+
+Stories are listed in build order within each priority. US-01 to US-12 form the minimum release. If time runs short, the team drops stories from the bottom of the list. Examples use a 10-point rubric.
+
+### US-01 Activate an account and sign in (Must)
+
+As an instructor or grader, I want my own account so that only I can act under my name.
+
+```gherkin
+Scenario: Activate with a valid link
+  Given I have an unused activation link that has not expired
+  When I open it and set a password
+  Then my account is active and I can sign in
+  And the link cannot be used again
+
+Scenario: Reject an expired link
+  Given my activation link has expired
+  When I open it
+  Then I cannot set a password
+  And I am told to ask my instructor for a new link
+
+Scenario: Reset a forgotten password
+  Given Duc has forgotten their password
+  When I create a reset link as their instructor and Duc uses it to set a new password
+  Then Duc can sign in with the new password
+  And the old password and the link no longer work
+
+Scenario: Create an instructor account
+  Given the app has been installed
+  When the team runs the setup command with an instructor’s email address
+  Then an activation link is created for that instructor
+```
+
+### US-02 Set up a course and its graders (Must)
+
+As an instructor, I want to create a course and assign graders so that I can start without a developer.
+
+```gherkin
+Scenario: Assign a grader
+  Given I am the instructor of course A
+  When I add Duc as a grader for its grading session
+  Then Duc can open that session
+  And Duc has no access to my other courses
+
+Scenario: Graders cannot change the setup
+  Given I am only a grader in course A
+  When I send a request to add another grader
+  Then the request is refused
+  And the grader list is unchanged
+```
+
+### US-03 Build a rubric (Must)
+
+As an instructor, I want to define criteria and levels so that the app fits my assignment.
+
+```gherkin
+Scenario: Save a valid rubric
+  Given a session with no marks
+  When I save a criterion worth 2 points with levels of 0, 1 and 2 points
+  Then graders see that criterion and its three levels
+
+Scenario: Reject a level above the maximum
+  Given a criterion worth 2 points
+  When I add a level worth 3 points and save
+  Then the rubric is not saved
+  And the invalid level is identified
+
+Scenario: Lock the rubric once grading starts
+  Given a grader has saved a draft mark
+  When I try to change the points for a level
+  Then the change is refused
+  And I am told that grading has started
+
+Scenario: Correct wording after grading starts
+  Given a grader has saved a draft mark
+  When I fix a spelling mistake in a level’s description
+  Then graders see the corrected wording
+  And no scores change
+```
+
+### US-04 Import groups (Must)
+
+As an instructor, I want to import groups from a spreadsheet so that I do not have to type every name.
+
+```gherkin
+Scenario: Import a valid file
+  Given a CSV file with 97 students in 32 groups
+  When I upload it and confirm the preview
+  Then 32 groups containing 97 students are created
+  And the groups appear in the grading list in presentation order
+
+Scenario: Reject a file with errors
+  Given a CSV file where row 12 has no group number and row 20 repeats a student
+  When I upload it
+  Then both rows are listed with their problems
+  And no groups are created
+```
+
+### US-05 Correct groups (Must)
+
+As an instructor, I want to move students and merge groups so that mistakes can be fixed during a session.
+
+```gherkin
+Scenario: Merge two unmarked groups
+  Given groups 11 and 12 have no marks
+  When I merge group 12 into group 11
+  Then group 11 contains the members of both groups
+  And group 12 no longer appears in the grading list
+
+Scenario: Protect existing marks
+  Given group 12 has a submitted mark
+  When I try to merge it into group 11
+  Then the merge is refused
+  And I am told which graders have marked group 12
+
+Scenario: Move a student
+  Given groups 3 and 4 have no marks and Linh is in group 3
+  When I move Linh to group 4
+  Then Linh is listed only in group 4
+```
+
+### US-06 Mark a group (Must)
+
+As a grader, I want to choose levels and write comments so that I can mark quickly during presentations.
+
+```gherkin
+Scenario: Keep a draft
+  Given I have scored two of six criteria for group 7
+  When I leave the group and come back
+  Then my two scores and my comments are still there
+  And my mark is shown as a draft
+
+Scenario: Submit a complete mark
+  Given I have scored every criterion for group 7
+  When I submit
+  Then my mark is shown as submitted and counts towards the average
+
+Scenario: Block an incomplete mark
+  Given I have not scored one criterion
+  When I try to submit
+  Then my mark stays a draft
+  And the missing criterion is identified
+
+Scenario: Recover from a lost connection
+  Given my connection drops while I am writing a comment
+  When it returns within 60 seconds and the page is still open
+  Then my comment is saved without retyping
+```
+
+### US-07 Grade independently (Must)
+
+As a grader, I want other marks hidden until I submit mine so that my judgement is my own.
+
+```gherkin
+Scenario: Hide marks before submission
+  Given another grader has submitted a mark for group 7
+  And I have not submitted mine
+  When I open group 7
+  Then I see that one mark has been submitted
+  And I see no scores, comments or average from other graders
+
+Scenario: Hide marks from direct requests
+  Given I have not submitted a mark for group 7
+  When I request its marks directly from the server
+  Then the response contains no other grader’s scores or comments
+
+Scenario: Show marks after submission
+  Given I have submitted my mark for group 7
+  When I open group 7
+  Then I see all submitted marks and their average
+  And I do not see anyone else’s draft
+
+Scenario: Prevent withdrawal after viewing
+  Given I have submitted my mark for group 7
+  When I try to delete it or turn it back into a draft
+  Then the request is refused
+  And my submitted mark is unchanged
+
+Scenario: Hide marks from an instructor who is also grading
+  Given I am an instructor assigned to mark group 7 and have not submitted
+  When I open group 7
+  Then I see no other grader’s scores for group 7
+```
+
+### US-08 See marks and averages (Must)
+
+As an instructor, I want to see every submitted mark and the average so that I can settle on a result.
+
+```gherkin
+Scenario: See submitted marks
+  Given I am not grading this session
+  And submitted totals for group 7 are 8.5, 8 and 6
+  When I open group 7
+  Then I see all three marks
+  And the average is 7.5
+
+Scenario: Leave drafts out of the average
+  Given I am not grading this session
+  And submitted totals for group 8 are 8 and 6, and a third grader has only a draft
+  When I open group 8
+  Then the average is 7
+  And the draft is not shown
+```
+
+### US-09 Finalise a result (Must)
+
+As an instructor, I want to settle the final mark so that each group has one official result.
+
+```gherkin
+Scenario: Accept the average
+  Given group 7 has an average of 7.5
+  When I write a final comment and finalise without changing any score
+  Then its final mark is 7.5
+  And graders can no longer change their marks for it
+
+Scenario: Set a different mark
+  Given group 7 has an average of 7.5
+  When I enter criterion scores that add up to 8, give a reason, write a final comment and finalise
+  Then its final mark is 8
+  And the graders’ original marks are unchanged
+
+Scenario: Reopen a result
+  Given group 7 is finalised
+  When I reopen it with a reason
+  Then its state is Grading
+  And graders can revise their marks
+
+Scenario: Finalise with a mark missing
+  Given two of the three assigned graders have submitted marks for group 7
+  When I choose to finalise it
+  Then I am told who has not submitted
+  And I can continue or cancel
+```
+
+### US-10 Download feedback sheets (Must)
+
+As an instructor, I want a feedback sheet for each group so that students know their mark and what to improve.
+
+```gherkin
+Scenario: Download a sheet
+  Given group 7 is finalised with a final comment
+  When I download its feedback sheet
+  Then it shows the final mark, the score for each criterion and the final comment
+  And it shows no grader names or individual graders’ marks
+
+Scenario: Leave out unfinished groups
+  Given 30 groups are finalised and 2 are still being graded
+  When I download all feedback sheets
+  Then I get 30 sheets
+  And the 2 remaining groups are listed as not ready
+
+Scenario: Graders cannot download sheets
+  Given I am only a grader in the course
+  When I request a feedback sheet directly from the server
+  Then the request is refused
+```
+
+### US-11 Record every mark change (Must)
+
+As an instructor, I want every mark change recorded so that no one can change a mark unnoticed.
+
+```gherkin
+Scenario: Record a revised mark
+  Given Duc submitted a total of 6 for group 7
+  When Duc changes it to 7
+  Then a history entry is saved with Duc’s name, the time, and the old and new scores
+
+Scenario: Keep the history unchanged
+  Given I am signed in as an instructor
+  When I send a request to edit or delete a history entry
+  Then the request is refused
+```
+
+### US-12 Export results (Must)
+
+As an instructor, I want a spreadsheet of results so that I can enter them in the gradebook.
+
+```gherkin
+Scenario: Export finalised marks
+  Given group 7 has three students and a final mark of 7.5
+  And group 9 is still being graded
+  When I export the session
+  Then the file has one row for each student in group 7, with a mark of 7.5
+  And the students in group 9 are included with a blank mark
+```
+
+### US-13 Flag disagreement (Should)
+
+As an instructor, I want large disagreements pointed out so that I know which groups to double-check.
+
+```gherkin
+Scenario: Flag a large difference
+  Given I am not grading this session
+  And submitted totals for group 7 are 8.5, 8 and 6
+  When I open group 7
+  Then a small caution sign says the totals differ by 2.5 points
+
+Scenario: Do not flag the limit itself
+  Given I am not grading this session
+  And submitted totals for group 8 are 8 and 6
+  When I open group 8
+  Then no caution sign is shown
+```
+
+### US-14 View the change history (Should)
+
+As an instructor, I want to read the change history in the app so that I can answer questions about a result.
+
+```gherkin
+Scenario: Show a revised mark
+  Given I am not grading this session
+  And Duc changed their total for group 7 from 6 to 7
+  When I open the change history
+  Then I see Duc’s name, the time, and the old and new scores
+
+Scenario: Hide marks from an instructor who is also grading
+  Given I am an instructor assigned to mark group 7 and have not submitted
+  When I open the change history
+  Then I see no other grader’s scores for group 7
+
+Scenario: Graders cannot see the history
+  Given I am only a grader in the course
+  When I request the change history directly from the server
+  Then the request is refused
+```
+
+### US-15 Follow grading progress (Should)
+
+As an instructor, I want to see who still has groups to mark so that I can remind them.
+
+```gherkin
+Scenario: Show progress without revealing marks
+  Given Duc has submitted 20 of 32 marks
+  When I open the progress page
+  Then I see “20 of 32” for Duc
+  And no scores are shown
+```
+
+### US-16 Compare graders (Should)
+
+As an instructor, I want to compare how graders mark so that I can spot someone who is consistently stricter or more generous.
+
+```gherkin
+Scenario: Show each grader’s pattern
+  Given three graders have each submitted marks for the same 32 groups
+  When I open the grader comparison
+  Then I see the average, spread and distribution of each grader’s totals
+  And I see how far each grader is, on average, from the panel average
+
+Scenario: Compare the same groups only
+  Given Duc has marked 20 groups and the other two graders have marked all 32
+  When I open the grader comparison
+  Then only the 20 groups marked by all three are compared
+  And the number of groups used is shown
+
+Scenario: Too few groups to compare
+  Given only 4 groups have been marked by every grader
+  When I open the grader comparison
+  Then I am told that at least 5 groups are needed
+
+Scenario: Hide marks from an instructor who is also grading
+  Given I am an instructor assigned to mark group 7 and have not submitted
+  When I open the grader comparison
+  Then I see no other grader’s scores for group 7
+```
+
+### US-17 Time a presentation (Could)
+
+As a grader, I want a timer beside the marking form so that every group gets the same time.
+
+```gherkin
+Scenario: Show overtime
+  Given the session allows 2 minutes for each presentation
+  When the timer passes 2 minutes
+  Then it shows how far over time the group is
+```
+
+## 7. Definition of Done
+
+A story is done only when all of these are true:
+
+- Every acceptance scenario has an automated test, or a recorded manual check where automation is impractical.
+- CI passes: linting, type checking, tests and the coverage limits in NFR-10.
+- Any new or changed action has a permission test for each role.
+- A team member who did not write or generate the code has reviewed and approved it.
+- The author can explain the code without help from an AI tool.
+- The AI usage and verification log records how the agent was directed, how its output was checked and what was corrected.
+- The change contains no secrets or real student data.
+- Documentation and database migrations are up to date.
+- The story has been shown working in the deployed or containerised app.
+
+## 8. Working assumptions
+
+The instructor’s feedback did not settle these points, so the team has chosen the simplest option for each. We will revisit them if testing or later feedback shows a problem.
+
+- The caution sign uses a limit of 20% (2 points out of 10). The prototype had no such warning.
+- Students receive one final comment for each group, not the graders’ separate comments.
+- One mark for the whole group is enough, without individual adjustments.
+- The app uses its own simple CSV format. The instructor had to convert the group list from Canvas by hand and expects the exported marks to need changes too, so matching Canvas’s formats is a possible later improvement.
+
+## 9. Contribution and AI use
+
+See [the M1 contribution statement](../contributions/m1.md) and [the AI log](../ai-log.md).
