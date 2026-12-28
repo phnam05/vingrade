@@ -1,4 +1,4 @@
-# Task 02: architecture and UML design
+# Task 02: check and complete the architecture and UML design
 
 | For | Deadline | Reviewer | Milestone |
 |---|---|---|---|
@@ -6,22 +6,32 @@
 
 ## 1. Goal
 
-Create `docs/design/architecture.md`: how the app is structured, with UML diagrams and reasons for the design patterns. M2 is marked on this, and we build the code from it.
+Make `docs/design/architecture.md` correct, and be able to explain it. It shows how the app is structured, with UML diagrams and reasons for the design patterns. M2 is marked on this, and we build the code from it.
+
+A first version already exists, made by Nam with Claude Code so that nobody has to wait. **It has not been checked by a teammate, so expect mistakes.** You lead this area: change whatever is wrong or more complicated than it needs to be.
 
 ## 2. Context files
 
 | File | What to read | Why |
 |---|---|---|
+| `docs/design/architecture.md` on branch `design/architecture` | All of it, after step 2 | The first version you are checking |
 | `AGENTS.md` | Decided technology | The layers are already chosen |
 | `docs/requirements/requirements.md` | Section 3, US-01, US-02, US-04 to US-12, US-17 to US-20, NFR-1 to NFR-5 | The hardest rules to design for |
 
 ## 3. Instructions
 
-1. Draw the main objects on paper first: course, session, rubric, criterion, level, group, student, user, role, mark, result, history entry, time limit, AI draft. How do they connect?
-2. Paste the prompt into your agent and compare its answer with your drawing.
-3. Ask it about every part you don't understand, then simplify.
+1. Get the first version:
 
-The document needs:
+   ```bash
+   git fetch
+   git switch design/architecture
+   ```
+2. **Before opening the document**, draw the main objects on paper: course, session, rubric, criterion, level, group, student, user, role, mark, result, history entry, time limit, AI draft. How do they connect?
+3. Read the document and compare it with your drawing. Write down every difference and everything you don't understand.
+4. Paste the prompt below into your agent. Decide yourself which of its findings are real.
+5. Correct the document. Answer the open questions at its end with Nam.
+
+The document must have:
 - a component diagram with the three layers, the database, and the Gemini Flash API
 - a class diagram of the main objects
 - a sequence diagram of a grader opening a group before and after submitting (US-07)
@@ -31,16 +41,16 @@ The document needs:
 - a short list of design decisions
 
 ```text
-Read AGENTS.md, tasks/02-architecture.md and docs/requirements/requirements.md.
-Show me an outline and your proposed main objects first, and wait for my approval.
-Then write docs/design/architecture.md with the content listed in section 3 of the task, using Mermaid
-diagrams. Next to each design choice, name the requirement IDs it serves. Use only patterns that solve a
-real problem in this app. Keep it small enough for five students to build by January 10. Write no code.
+Read AGENTS.md, tasks/02-architecture.md, docs/requirements/requirements.md and docs/design/architecture.md.
+I am checking this design and must be able to explain it. Do not edit any file yet.
+List the places where the design breaks or misses a requirement. Give the requirement ID, quote the design,
+and explain the problem in simple words. Then list the parts that five students could leave out by January 10.
+If something is fine, do not invent a problem. Then explain any part I ask about, with a small example.
 ```
 
 ## 4. Limits
 
-- Change only `docs/design/architecture.md` and the AI log.
+- Change only `docs/design/architecture.md`, the AI log and your row in `docs/contributions/m2.md`.
 - Keep the technology and layers from `AGENTS.md`.
 - No extra services such as queues, caches or microservices. The Gemini Flash API is the only outside service, and grading must work without it.
 - Canvas is used only through uploaded and downloaded files. There is no direct connection.
@@ -72,8 +82,10 @@ Mistakes the agent is likely to make:
 
 ## 7. Hand back
 
-- [ ] Work is on branch `design/architecture`, in small commits
+- [ ] Your corrections are on branch `design/architecture`, in small commits
 - [ ] You ran every check in section 5 yourself
-- [ ] You added an entry to `docs/ai-log.md`, including what the agent got wrong
-- [ ] You opened a pull request, pasted in your check results, and asked Nam to review
+- [ ] You completed the entry for this task in `docs/ai-log.md`, including what the first version got wrong
+- [ ] You wrote your row in `docs/contributions/m2.md`, saying only what you really did
+- [ ] You reviewed the pull request on GitHub: your check results in a comment, then **Approve** or **Request changes**
+- [ ] Nam has looked at your corrections
 - [ ] You told Nam it is ready, and what is unfinished or uncertain

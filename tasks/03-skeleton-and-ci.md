@@ -1,4 +1,4 @@
-# Task 03: project skeleton and CI
+# Task 03: check the project skeleton and prove that CI works
 
 | For | Deadline | Reviewer | Milestone |
 |---|---|---|---|
@@ -6,33 +6,38 @@
 
 ## 1. Goal
 
-A tiny app that starts, and automatic checks on GitHub that run on every pull request: linting, type checking and tests. M2 requires a working pipeline, and every later feature depends on it.
+Confirm that the tiny app starts, and that the automatic checks on GitHub (linting, type checking and tests) really catch mistakes. M2 requires a working pipeline, and every later feature depends on it.
+
+A first version already exists, made by Nam with Claude Code so that nobody has to wait. **It has not been checked by a teammate, so expect mistakes.** You lead this area, and the test that CI can fail is yours to do.
 
 ## 2. Context files
 
 | File | What to read | Why |
 |---|---|---|
+| `pyproject.toml` and `.github/workflows/ci.yml` on branch `infra/skeleton-ci` | Every line | The first version you are checking |
 | `AGENTS.md` | Decided technology | Tools and folder layout |
 | `docs/requirements/requirements.md` | NFR-10 and section 7 | What the checks must enforce |
 
 ## 3. Instructions
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
-2. If GitHub later refuses your push because of the "workflow" scope, run `gh auth refresh -s workflow`.
-3. Paste the prompt into your agent.
-4. After it works, do the broken-check test in section 5.
+2. Get the first version:
+
+   ```bash
+   git fetch
+   git switch infra/skeleton-ci
+   ```
+
+3. Follow the README exactly, as if you were new. Correct anything that does not work on your computer.
+4. Paste the prompt below into your agent, and make sure you understand each part.
+5. Run every check in section 5, including the test that CI can fail.
 
 ```text
-Read AGENTS.md and tasks/03-skeleton-and-ci.md. Show me your plan and wait for my approval.
-Then create:
-- pyproject.toml and uv.lock for Python 3.12, with FastAPI and an ASGI server, and Ruff, mypy (strict),
-  pytest, pytest-cov and what FastAPI's test client needs as development dependencies
-- src/vingrade/ with the packages web, grading and data, and one /health route returning {"status": "ok"}
-- tests/ with a test for /health
-- .github/workflows/ci.yml, run on pull requests and on pushes to main, with read-only permissions,
-  running the same commands as section 5 of the task, including at least 80% line coverage
-- the setup, run and check commands in README.md, replacing the "no code yet" text
-Do not add a database, sign-in or Docker yet. Run every command and show me the real output.
+Read AGENTS.md, tasks/03-skeleton-and-ci.md, pyproject.toml, .github/workflows/ci.yml and README.md.
+I am checking this setup and must be able to explain it. Do not edit any file yet.
+Explain what each part does in simple words. Then list real problems: steps that could pass when they should
+fail, differences between the README and CI, and permissions the workflow does not need.
+If something is fine, do not invent a problem.
 ```
 
 ## 4. Limits
@@ -69,8 +74,10 @@ Mistakes the agent is likely to make:
 
 ## 7. Hand back
 
-- [ ] Work is on branch `infra/skeleton-ci`, in small commits
+- [ ] Your corrections are on branch `infra/skeleton-ci`, in small commits
 - [ ] You ran every check in section 5 yourself
-- [ ] You added an entry to `docs/ai-log.md`, including what the agent got wrong
-- [ ] You opened a pull request, pasted in your check results, and asked Huy to review
+- [ ] You completed the entry for this task in `docs/ai-log.md`, including what the first version got wrong
+- [ ] You wrote your row in `docs/contributions/m2.md`, saying only what you really did
+- [ ] You reviewed the pull request on GitHub: your check results in a comment, then **Approve** or **Request changes**
+- [ ] Huy has looked at your corrections and screenshots
 - [ ] You told Nam it is ready, and what is unfinished or uncertain
