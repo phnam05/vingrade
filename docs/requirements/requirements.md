@@ -1,6 +1,6 @@
 # VinGrade: requirements specification
 
-Milestone 1 · Version 1.0, 28 December 2026. This Markdown file is the version to edit.
+Milestone 1 · Version 1.1, 29 December 2026. This Markdown file is the version to edit.
 
 ## 1. Purpose and scope
 
@@ -12,11 +12,11 @@ The requirements come from a prototype that one team member built and used with 
 - Graders sign in with access codes kept in a server setting.
 - Feedback sheets are produced by running a script.
 - Saving a mark overwrites the previous one, with no record of the change.
-- Nothing points out when graders disagree strongly about a group.
+- The group list from Canvas had to be converted by hand before the app could use it.
 
 After the sessions, the instructor wrote that the app made grading many groups with several graders “very efficient and organised”, compared with their usual text files and separate timer. They “would definitely use it again”, but said it is “essential to have some way to set up the overall marking framework”: groups, graders and presentation order. They also reported that presentations had to pause when a grader lost their connection.
 
-The team will rebuild the app from scratch. Out of scope: student accounts, AI-generated marks, direct Canvas integration, a mobile app, individual marks within a group, and email sent by the system.
+VinGrade builds on this prototype. The team will reuse and improve parts of the grading page, rewrite the server in Python, and add the missing features. The repository will state which parts were reused. Out of scope: student accounts, AI-generated marks, direct Canvas integration, a mobile app, individual marks within a group, and email sent by the system.
 
 ## 2. Personas
 
@@ -49,8 +49,9 @@ Marks more than 30 short presentations in a row on a laptop, with little time be
 | BR-7 | The rubric’s structure is locked as soon as any mark, including a draft, exists for the session. Wording can still be corrected, but criteria, levels and points cannot change. |
 | BR-8 | All members of a group receive the same mark. |
 | BR-9 | Finalising. At least one mark must be submitted. The app warns the instructor if an assigned grader has not submitted, but lets them continue. An instructor who is assigned to mark the group must submit their own mark first. |
-| BR-10 | Feedback sheets show the final mark, the score for each criterion and one final comment written by the instructor. They never show grader names or individual graders’ marks. |
+| BR-10 | Feedback sheets show the final mark, the score for each criterion and one final comment written or approved by the instructor. They never show grader names or individual graders’ marks. |
 | BR-11 | Grader comparison is a guide, not a verdict. It uses only groups that every compared grader has marked, and it never changes a mark. |
+| BR-12 | AI drafts comments only. An LLM may draft one final comment for a group from its graders’ submitted comments. It never gives or changes a mark. The app sends only the comment text, and does not add grader names, student names or marks. A draft is used only after the instructor approves it, with or without edits. |
 
 Who can do what within a course
 
@@ -62,6 +63,7 @@ Who can do what within a course
 | Finalise, reopen, export and download feedback sheets | Yes | No |
 | See the change history and grader comparison | Yes (see BR-1) | No |
 | See a group’s final mark | Yes | After submitting (BR-1) |
+| Ask for an AI comment draft | Yes (see BR-1) | No |
 
 ## 4. Functional requirements
 
@@ -73,8 +75,8 @@ Priorities use MoSCoW: Must, Should, Could. Source shows where each requirement 
 | FR-2 | give each user a role separately in each course | Must | Gap | US-01, 02 |
 | FR-3 | let an instructor create a course and a grading session, and assign graders | Must | Gap | US-02 |
 | FR-4 | let an instructor create a rubric of criteria, each with levels, points and descriptions | Must | Gap | US-03 |
-| FR-5 | import groups from a CSV file, keeping the presentation order and showing all errors before anything is saved | Must | Gap | US-04 |
-| FR-6 | let an instructor move students and merge groups in the app | Must | Gap | US-05 |
+| FR-5 | import groups from a CSV file, including the group file exported from Canvas, keeping the order of the file and showing all errors before anything is saved | Must | Gap | US-04 |
+| FR-6 | let an instructor move students, merge groups and change the presentation order in the app | Must | Gap | US-05 |
 | FR-7 | let a grader choose a level and write a comment for each criterion, plus an overall comment | Must | Kept | US-06 |
 | FR-8 | save drafts automatically and accept a submission only when every criterion is scored | Must | Kept | US-06 |
 | FR-9 | hide other graders’ marks according to BR-1 | Must | Kept | US-07 |
@@ -82,14 +84,15 @@ Priorities use MoSCoW: Must, Should, Could. Source shows where each requirement 
 | FR-11 | let an instructor write a final comment and finalise a group using the average or their own scores, with a warning about missing marks, and reopen it with a reason | Must | Kept, extended | US-09 |
 | FR-12 | produce a feedback sheet for each finalised group, without grader names | Must | Gap | US-10 |
 | FR-13 | record who changed a mark or result, when, and the old and new values | Must | Gap | US-11 |
-| FR-14 | export results to a CSV file | Must | Kept | US-12 |
+| FR-14 | export results to a CSV file, and to a file in the format Canvas uses for importing marks | Must | Kept, extended | US-12 |
 | FR-15 | show an instructor each grader’s progress | Should | New | US-15 |
-| FR-16 | provide a timer for presentation and Q&A time | Could | Kept | US-17 |
+| FR-16 | show a timer for presentation and Q&A time, and the next group, on the marking page | Must | Kept | US-17 |
 | FR-17 | let an instructor create a password reset link for a grader | Must | Gap | US-01 |
 | FR-18 | create instructor accounts through a setup command run by the team | Must | New | US-01 |
 | FR-19 | compare how strictly graders mark, using the groups they have all marked | Should | New | US-16 |
-| FR-20 | show a caution sign when graders disagree, according to BR-5 | Should | Gap | US-13 |
+| FR-20 | show a caution sign when graders disagree, according to BR-5 | Should | Kept | US-13 |
 | FR-21 | let an instructor read the change history in the app | Should | Gap | US-14 |
+| FR-22 | let an instructor ask an LLM to draft the final comment, according to BR-12 | Could | New | US-18 |
 
 ## 5. Non-functional requirements
 
@@ -97,7 +100,7 @@ Priorities use MoSCoW: Must, Should, Could. Source shows where each requirement 
 |---|---|---|---|
 | NFR-1 | Access control | The server checks the user’s role and course on every request. Hidden marks are never sent to the browser. | Automated tests for every role and action in the section 3 table, including attempts to reach another course |
 | NFR-2 | Sign-in security | Passwords are stored as Argon2id hashes. After 5 failed sign-ins in 15 minutes, further attempts on that account are refused for 15 minutes. | Automated tests and code review |
-| NFR-3 | Privacy | No real student data in the repository, AI prompts, test data or demo. | Pull request checklist; generated test data only |
+| NFR-3 | Privacy | No real student data in the repository, AI prompts, test data, demo or requests to the Gemini API. | Pull request checklist; generated test data only |
 | NFR-4 | Data integrity | A mark change and its history entry are saved together or not at all. | Test that forces a failure between the two |
 | NFR-5 | Reliability | Edits are saved within 2 seconds of the last change. A 60-second connection loss loses no work while the page stays open. | Browser test with the network switched off |
 | NFR-6 | Performance | 95% of requests finish within 500 ms with 10 graders working at once on 100 groups. | Load test on the deployed app |
@@ -109,7 +112,7 @@ Priorities use MoSCoW: Must, Should, Could. Source shows where each requirement 
 
 ## 6. User stories and acceptance criteria
 
-Stories are listed in build order within each priority. US-01 to US-12 form the minimum release. If time runs short, the team drops stories from the bottom of the list. Examples use a 10-point rubric.
+Stories are listed in build order within each priority. US-01 to US-12 and US-17 form the minimum release. US-17 became a Must in version 1.1 and keeps its original number. If time runs short, the team drops stories from the bottom of the list. Examples use a 10-point rubric.
 
 ### US-01 Activate an account and sign in (Must)
 
@@ -198,6 +201,11 @@ Scenario: Import a valid file
   Then 32 groups containing 97 students are created
   And the groups appear in the grading list in presentation order
 
+Scenario: Import a group file from Canvas
+  Given a group file exported from Canvas, with one row per student and a group name in each row
+  When I upload it without editing it and confirm the preview
+  Then each group is created once, with all of its students
+
 Scenario: Reject a file with errors
   Given a CSV file where row 12 has no group number and row 20 repeats a student
   When I upload it
@@ -207,7 +215,7 @@ Scenario: Reject a file with errors
 
 ### US-05 Correct groups (Must)
 
-As an instructor, I want to move students and merge groups so that mistakes can be fixed during a session.
+As an instructor, I want to move students, merge groups and change the presentation order so that mistakes can be fixed during a session.
 
 ```gherkin
 Scenario: Merge two unmarked groups
@@ -226,6 +234,12 @@ Scenario: Move a student
   Given groups 3 and 4 have no marks and Linh is in group 3
   When I move Linh to group 4
   Then Linh is listed only in group 4
+
+Scenario: Change the presentation order
+  Given group 4 presents straight after group 3
+  When I move group 4 before group 3
+  Then every grader’s list shows group 4 before group 3
+  And no marks change
 ```
 
 ### US-06 Mark a group (Must)
@@ -382,7 +396,7 @@ Scenario: Keep the history unchanged
 
 ### US-12 Export results (Must)
 
-As an instructor, I want a spreadsheet of results so that I can enter them in the gradebook.
+As an instructor, I want to export the results so that I can put them in Canvas without copying each mark.
 
 ```gherkin
 Scenario: Export finalised marks
@@ -391,6 +405,36 @@ Scenario: Export finalised marks
   When I export the session
   Then the file has one row for each student in group 7, with a mark of 7.5
   And the students in group 9 are included with a blank mark
+
+Scenario: Export marks for Canvas
+  Given group 7 is finalised and group 9 is still being graded
+  And I have uploaded the gradebook file exported from Canvas and chosen the assignment
+  When I export the marks for Canvas
+  Then the file keeps Canvas’s student columns and the assignment column
+  And each student in group 7 has the group’s final mark
+  And the students in group 9 have a blank mark
+
+Scenario: Report students who cannot be matched
+  Given the Canvas gradebook file contains a student who is in no group
+  When I export the marks for Canvas
+  Then that student’s mark is blank
+  And I am told which student could not be matched
+```
+
+### US-17 Time a presentation and see who is next (Must)
+
+As a grader, I want the timer and the next group beside the marking form so that I do not need a separate app or file.
+
+```gherkin
+Scenario: Show overtime
+  Given the session allows 2 minutes for each presentation
+  When the timer passes 2 minutes
+  Then it shows how far over time the group is
+
+Scenario: See the next group
+  Given group 8 presents after group 7
+  When I open the marking form for group 7
+  Then the timer and the name of group 8 are shown on the same page
 ```
 
 ### US-13 Flag disagreement (Should)
@@ -473,15 +517,44 @@ Scenario: Hide marks from an instructor who is also grading
   Then I see no other grader’s scores for group 7
 ```
 
-### US-17 Time a presentation (Could)
+### US-18 Draft the final comment with AI (Could)
 
-As a grader, I want a timer beside the marking form so that every group gets the same time.
+As an instructor, I want an LLM to draft one comment from the graders’ comments so that I can write feedback faster.
 
 ```gherkin
-Scenario: Show overtime
-  Given the session allows 2 minutes for each presentation
-  When the timer passes 2 minutes
-  Then it shows how far over time the group is
+Scenario: Ask for a draft
+  Given I am not grading this session
+  And group 7 has three submitted marks with comments
+  When I ask for a comment draft
+  Then one draft comment is shown for me to edit
+  And no score or mark has changed
+
+Scenario: Approve a draft
+  Given I have a comment draft for group 7
+  When I edit it and approve it
+  Then the edited text becomes the final comment
+
+Scenario: Do not use an unapproved draft
+  Given I have a comment draft for group 7 that I have not approved
+  When I try to finalise group 7
+  Then it is not finalised
+  And I am asked to approve the draft or write my own comment
+
+Scenario: Continue when the AI service is unavailable
+  Given the AI service is not responding
+  When I ask for a comment draft
+  Then I am told that no draft could be made
+  And I can still write the final comment myself
+
+Scenario: Hide comments from an instructor who is also grading
+  Given I am an instructor assigned to mark group 7 and have not submitted
+  When I ask for a comment draft for group 7
+  Then the request is refused
+
+Scenario: Graders cannot ask for drafts
+  Given I am only a grader in the course
+  When I request a comment draft directly from the server
+  Then the request is refused
 ```
 
 ## 7. Definition of Done
@@ -502,10 +575,12 @@ A story is done only when all of these are true:
 
 The instructor’s feedback did not settle these points, so the team has chosen the simplest option for each. We will revisit them if testing or later feedback shows a problem.
 
-- The caution sign uses a limit of 20% (2 points out of 10). The prototype had no such warning.
+- The caution sign uses a limit of 20% (2 points out of 10). The prototype used the same limit.
 - Students receive one final comment for each group, not the graders’ separate comments.
 - One mark for the whole group is enough, without individual adjustments.
-- The app uses its own simple CSV format. The instructor had to convert the group list from Canvas by hand and expects the exported marks to need changes too, so matching Canvas’s formats is a possible later improvement.
+- Canvas is used only through files that the instructor downloads and uploads. The team still has to check the exact file formats against real Canvas exports with the student data removed, including how Canvas lists students who have no group.
+- Marks are exported on the rubric’s scale. If the Canvas assignment uses a different number of points, the instructor adjusts it in Canvas.
+- The optional comment draft uses the Gemini Flash API on its free tier. Google may use and review what is sent there, so the project sends invented data only. Real courses would need a service approved for student data.
 
 ## 9. Contribution and AI use
 
