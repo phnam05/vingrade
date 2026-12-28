@@ -13,7 +13,7 @@ Create `docs/design/architecture.md`: how the app is structured, with UML diagra
 | File | What to read | Why |
 |---|---|---|
 | `AGENTS.md` | Decided technology | The layers are already chosen |
-| `docs/requirements/requirements.md` | Section 3, US-01, US-06 to US-11, NFR-1 to NFR-5 | The hardest rules to design for |
+| `docs/requirements/requirements.md` | Section 3, US-01, US-04 to US-12, US-17, US-18, NFR-1 to NFR-5 | The hardest rules to design for |
 
 ## 3. Instructions
 
@@ -22,7 +22,7 @@ Create `docs/design/architecture.md`: how the app is structured, with UML diagra
 3. Ask it about every part you don't understand, then simplify.
 
 The document needs:
-- a component diagram with the three layers and the database
+- a component diagram with the three layers, the database, and the optional Gemini Flash API
 - a class diagram of the main objects
 - a sequence diagram of a grader opening a group before and after submitting (US-07)
 - a state diagram of a group's result (BR-6)
@@ -41,7 +41,8 @@ real problem in this app. Keep it small enough for five students to build by Jan
 
 - Change only `docs/design/architecture.md` and the AI log.
 - Keep the technology and layers from `AGENTS.md`.
-- No extra services such as queues, caches or microservices.
+- No extra services such as queues, caches or microservices. The Gemini Flash API is the only outside service, and it is optional.
+- Canvas is used only through uploaded and downloaded files. There is no direct connection.
 
 ## 5. Check the result
 
@@ -52,7 +53,8 @@ real problem in this app. Keep it small enough for five students to build by Jan
 | Instructor who also grades | Follow the same path for an instructor | They are also blocked until they submit (BR-1) |
 | Change history | Find how a mark change is saved | The mark and its history entry are saved together (NFR-4) |
 | Roles | Look at user, role and course in the class diagram | A role belongs to a user *in a course*, not to the user |
-| Must stories | Go through US-01 to US-12 | Each one can be built with these objects |
+| Must stories | Go through US-01 to US-12 and US-17 | Each one can be built with these objects |
+| Optional AI | Follow a comment draft from request to approval (BR-12, US-18) | `grading` checks permission first, only comment text is sent, and the app still works if Gemini is down |
 
 Mistakes the agent is likely to make:
 - One role for each user everywhere (breaks FR-2).

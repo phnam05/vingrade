@@ -10,9 +10,9 @@ Find real problems in our requirements before we build from them. You also learn
 
 | Person | Your part of `requirements.md` | Branch |
 |---|---|---|
-| Long | Sections 3 and 4 (rules and functional requirements) | `review/m1-long` |
-| Huy | US-06 to US-12 | `review/m1-huy` |
-| Kiên | Section 5, section 7, US-01 and US-02 | `review/m1-kien` |
+| Long | Sections 3 and 4 (rules and functional requirements), US-04 and US-05 | `review/m1-long` |
+| Huy | US-06 to US-12, and US-17 | `review/m1-huy` |
+| Kiên | Section 5, section 7, US-01, US-02 and US-18 | `review/m1-kien` |
 | Duy Anh | Sections 1, 2 and 8, and US-13 | `review/m1-duyanh` |
 
 ## 2. Context files
@@ -43,7 +43,7 @@ Separate definite mistakes from matters of opinion. If something is fine, do not
 
 - Change only your part, plus your contribution row and the AI log.
 - Do not change IDs, priorities or the project's scope. Propose it in the pull request.
-- Already decided: students do not sign in; export is a Must; the caution sign and change-history page are Shoulds.
+- Already decided: students do not sign in; export is a Must; the caution sign and change-history page are Shoulds; Canvas files and the timer are Musts; the AI comment draft is a Could and never gives marks.
 
 ## 5. Check the result
 

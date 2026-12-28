@@ -24,10 +24,12 @@ Create `docs/design/test-strategy.md`: what we test, how, and what must pass bef
 
 The document needs:
 - the levels of testing (unit, integration, browser, manual) and what each one covers here
-- a table linking US-01 to US-17 to a test level
+- a table linking US-01 to US-18 to a test level
 - a permission test table: every action in section 3, for every role, including someone from another course
 - worked examples for averages, rounding and the caution sign, calculated by hand
 - how each NFR is checked, and when
+- how we test Canvas import and export with invented files in Canvas's format
+- how we test the AI comment draft with a fake Gemini service, so that tests never call the real one
 - how we check tests written by AI
 - what blocks a merge
 
@@ -49,7 +51,7 @@ I will calculate them by hand. Keep it realistic for five students finishing by 
 
 | Check | How | Expected result |
 |---|---|---|
-| Nothing missing | Tick off US-01 to US-17 and NFR-1 to NFR-11 | Each appears with a way to test it |
+| Nothing missing | Tick off US-01 to US-18 and NFR-1 to NFR-11 | Each appears with a way to test it |
 | Average | Calculate 8.5, 8 and 6 by hand | 7.5 |
 | Rounding | Calculate the average of 8, 8 and 7 by hand | 7.67 |
 | Caution sign | Compare totals 8 and 6, then 8.5 and 6, out of 10 | No sign for a difference of 2; sign for 2.5 (BR-5) |
@@ -59,6 +61,7 @@ Mistakes the agent is likely to make:
 - Using "2 or more" instead of "more than 2" for the caution sign.
 - Counting drafts in the average.
 - Forgetting the instructor who is also a grader.
+- Testing the exact words of an AI draft, which change every time. Test the rules around it instead (BR-12).
 
 ## 6. Make sure you understand it
 

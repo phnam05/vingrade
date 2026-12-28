@@ -57,3 +57,16 @@ Copy this for each entry:
 | What was wrong | Nothing found yet |
 | How the instructions were refined | Not needed yet |
 | Commit or pull request | First commit |
+
+## 2026-12-29: M1 version 1.1, matched to the final pitch
+
+| Field | Record |
+|---|---|
+| Person | Nam |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | Make M1 consistent with the final pitch and the team's plan, and list what changed |
+| What was generated | Canvas file import and export, the timer and next group as a Must, presentation order, an optional AI comment draft (BR-12, FR-22, US-18), and corrected facts about the prototype. Tasks 01, 02 and 04 and AGENTS.md were updated to match |
+| How it was checked | The agent compared the pitch and M1 with the prototype's source code, and checked by script that IDs are unique and each requirement links to an existing story. Nam's own check: to be filled in |
+| What was wrong | Version 1.0 said the prototype did not point out disagreement, but its code warns above 2 points. It also said the app would be rebuilt from scratch, but parts will be reused |
+| How the instructions were refined | Claims about the prototype are now checked against its code |
+| Commit or pull request | Branch `docs/m1-match-pitch` |
