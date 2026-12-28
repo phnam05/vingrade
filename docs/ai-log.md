@@ -70,3 +70,16 @@ Copy this for each entry:
 | What was wrong | Version 1.0 said the prototype did not point out disagreement, but its code warns above 2 points. It also said the app would be rebuilt from scratch, but parts will be reused |
 | How the instructions were refined | Claims about the prototype are now checked against its code |
 | Commit or pull request | Branch `docs/m1-match-pitch` |
+
+## 2026-12-29: M1 version 1.2, AI features
+
+| Field | Record |
+|---|---|
+| Person | Nam |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | Make AI feedback a main feature, and add a class summary and rubric suggestions, in the pitch, M1 and the task files |
+| What was generated | BR-12 rewritten; BR-13, BR-14, FR-23 to FR-25, NFR-12, US-19 and US-20 added; US-18 extended and raised to Must; time limits added to US-02. Tasks 01, 02 and 04 and AGENTS.md updated to match |
+| How it was checked | The agent checked by script that IDs are unique and each requirement links to an existing story with the same priority. Nam's own check: to be filled in |
+| What was wrong | Version 1.1 had a timer, but no requirement let the instructor set the time limits. Its rule that marks are never sent to the LLM did not allow a class summary that uses marks |
+| How the instructions were refined | BR-13 now lists exactly what each AI feature may send |
+| Commit or pull request | Branch `docs/m1-ai-features` |

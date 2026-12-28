@@ -18,7 +18,7 @@ VinGrade is a grading web app built by a five-person student team. Read this fil
   - `grading`: grading rules and permission checks. Does not import FastAPI.
   - `data`: database access. No permission decisions.
 - Canvas is used only through files the instructor uploads and downloads. No direct connection.
-- The optional comment draft (BR-12, US-18) uses the Gemini Flash API. Send invented data only, keep the key out of the repository, and use a fake service in tests. The app must work without it.
+- The AI features (BR-12 to BR-14, US-18 to US-20) use the Gemini Flash API: feedback drafts, class summary and rubric suggestions. They never give marks. Send invented data only, keep the key out of the repository, and use a fake service in tests. The app must work without it.
 - Parts of the prototype's grading page may be reused. Ask Nam for the code, and say in the pull request what was reused. Never copy its group list, marks or feedback files.
 - Permissions are enforced on the server in `grading`. Hiding something only in the page is not enough.
 
