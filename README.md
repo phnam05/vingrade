@@ -4,17 +4,28 @@ A web app for courses where several graders mark the same student presentation. 
 
 COMP5320 Advanced Software Engineering, team project, Track A.
 
-## Start here
+## What to do
 
-1. Accept the GitHub invitation, then clone the repository:
-   ```bash
-   git clone https://github.com/phnam05/vingrade.git
-   cd vingrade
-   ```
-2. Read [the project guide](docs/project-guide.md): deadlines, roles and rules.
-3. Open your task in [tasks/](tasks/README.md).
-4. Open this folder in your AI coding agent and say:
-   > Read AGENTS.md, then tasks/<your task file>. Explain the task to me in simple words and show me your plan. Don't change anything until I approve it.
+| Who | First: review M1, by Thu Dec 31 | Then |
+|---|---|---|
+| Long | [Task 01](tasks/01-review-m1.md), your part | [Task 02: architecture and UML](tasks/02-architecture.md), by Sat Jan 2 |
+| Kiên | [Task 01](tasks/01-review-m1.md), your part | [Task 03: project skeleton and CI](tasks/03-skeleton-and-ci.md), by Sat Jan 2 |
+| Huy | [Task 01](tasks/01-review-m1.md), your part | [Task 04: test strategy](tasks/04-test-strategy.md), by Sat Jan 2 |
+| Duy Anh | [Task 01](tasks/01-review-m1.md), your part | [Task 05: milestone report](tasks/05-milestone-report.md), by Sun Jan 3 |
+
+All deadlines are at 23:59. Each task file says what to make, how to make it, how to check that it is right, and how to hand it back. New to the project? Read [the project guide](docs/project-guide.md) first (5 minutes).
+
+## Working with your AI agent
+
+1. Accept the GitHub invitation (check your email). You can read everything before that, but you can't hand work back.
+2. Paste this into your coding agent, with your own name and task number:
+
+   > Clone https://github.com/phnam05/vingrade, read AGENTS.md, and help me with task 01. My name is Long. Explain the task to me in simple words first, then show me your plan. Don't change anything until I approve it.
+
+3. When it is finished, run the checks in section 5 of your task yourself.
+4. Tell your agent: "Commit my work on the branch named in the task, push it and open a pull request with my check results." Then message Nam.
+
+**Not using a coding agent?** For tasks 01, 02, 04 and 05, give any AI chat your task file, `AGENTS.md` and the context files the task lists. Then send your result to Nam in the group chat. Task 03 needs a coding agent or your own terminal.
 
 ## How a task goes from start to finish
 
@@ -29,6 +40,8 @@ git push -u origin <branch name>
 ```
 
 Then open a pull request on GitHub, paste in your check results, and ask the reviewer named in the task. **Never push to `main`.** Merge only after the reviewer approves.
+
+Everyone adds to `docs/ai-log.md` and `docs/contributions/m1.md`, so Git may report a conflict there. Keep both people's text, and never delete someone else's entry.
 
 ## Running the app
 
