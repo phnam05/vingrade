@@ -109,3 +109,68 @@ Copy this for each entry:
 | What was wrong | The task files did not say what to do when stuck or how to work without a coding agent, and nothing told agents to explain the work to a beginner |
 | How the instructions were refined | These points were added to the README, `AGENTS.md` and `tasks/README.md` |
 | Commit or pull request | Commit `f77b568` |
+
+## 2026-12-29: first versions of tasks 02 to 05
+
+| Field | Record |
+|---|---|
+| Person | Nam |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | Make the first versions of tasks 02 to 05 now, so that the team does not wait, and let the teammates check them before merging |
+| What was generated | One pull request for each task. Tasks 02 to 05 and the README now ask each teammate to check, correct and complete the first version |
+| How it was checked | Nam approved the plan before the work started. The checks of each result are in the entries below |
+| What was wrong | The task files told teammates to create work that would already exist |
+| How the instructions were refined | Two parts of the test strategy were left empty on purpose, because an AI cannot do them: the risks Huy saw while grading, and results calculated by hand |
+| Commit or pull request | [Pull request 3](https://github.com/phnam05/vingrade/pull/3) |
+
+## 2026-12-29: project skeleton and CI (task 03)
+
+| Field | Record |
+|---|---|
+| Person | Nam (first version), Kiên (check and corrections) |
+| Agent and model | Claude Code, Claude Opus 5.6. Kiên's agent: TO DO (Kiên) |
+| What was specified | Task 03 as written |
+| What was generated | A small FastAPI app with a health check, one test, the CI workflow, and README commands |
+| How it was checked | The agent ran the install, linting, formatting, type check, tests and the app on Windows; all passed. The test that CI can fail was left for Kiên. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Kiên) |
+| What was wrong | The first version used `httpx` for tests, which gave a warning that it is out of date with this version of FastAPI. Found by the teammate: TO DO (Kiên) |
+| How the instructions were refined | `httpx` was replaced with `httpx2`, and the warning disappeared. |
+| Commit or pull request | [Pull request 4](https://github.com/phnam05/vingrade/pull/4) |
+
+## 2026-12-29: architecture and UML (task 02)
+
+| Field | Record |
+|---|---|
+| Person | Nam (first version), Long (check and corrections) |
+| Agent and model | Claude Code, Claude Opus 5.6. Long's agent: TO DO (Long) |
+| What was specified | Task 02 as written |
+| What was generated | `docs/design/architecture.md` with six diagrams, three patterns, design decisions and open questions |
+| How it was checked | The agent drew all six diagrams with Mermaid and looked at each one, and checked by script that every requirement ID exists. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Long) |
+| What was wrong | Designing showed gaps in M1, such as an instructor who leaves the panel to see hidden marks. They are listed as open questions. Found by the teammate: TO DO (Long) |
+| How the instructions were refined | Not needed yet. |
+| Commit or pull request | [Pull request 5](https://github.com/phnam05/vingrade/pull/5) |
+
+## 2026-12-29: test strategy (task 04)
+
+| Field | Record |
+|---|---|
+| Person | Nam (first version), Huy (check and corrections) |
+| Agent and model | Claude Code, Claude Opus 5.6. Huy's agent: TO DO (Huy) |
+| What was specified | Task 04 as written, with expected values left blank |
+| What was generated | `docs/design/test-strategy.md` |
+| How it was checked | The agent checked by script that US-01 to US-20 and NFR-1 to NFR-12 all appear. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Huy) |
+| What was wrong | The permission table showed a case M1 does not cover: someone who joins the panel after a group is finalised. Found by the teammate: TO DO (Huy) |
+| How the instructions were refined | Not needed yet. |
+| Commit or pull request | [Pull request 6](https://github.com/phnam05/vingrade/pull/6) |
+
+## 2026-12-29: milestone report (task 05)
+
+| Field | Record |
+|---|---|
+| Person | Nam (first version), Duy Anh (check and corrections) |
+| Agent and model | Claude Code, Claude Opus 5.6. Duy Anh's agent: TO DO (Duy Anh) |
+| What was specified | Task 05 as written, using only facts from the repository |
+| What was generated | `docs/report-m1-m2.md`, with "TO DO" where something has not happened yet |
+| How it was checked | The agent checked the length and the links. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Duy Anh) |
+| What was wrong | Nothing found yet. Found by the teammate: TO DO (Duy Anh) |
+| How the instructions were refined | Not needed yet. |
+| Commit or pull request | [Pull request 7](https://github.com/phnam05/vingrade/pull/7) |
