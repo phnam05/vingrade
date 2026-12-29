@@ -21,6 +21,7 @@ from vingrade.web import (
     course_routes,
     export_routes,
     group_routes,
+    insight_routes,
     marking_routes,
     result_routes,
     rubric_routes,
@@ -118,6 +119,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(marking_routes.router)
     app.include_router(result_routes.router)
     app.include_router(export_routes.router)
+    app.include_router(insight_routes.router)
 
     @app.get("/health")
     def health() -> dict[str, str]:

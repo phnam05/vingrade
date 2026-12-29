@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Progress{% endblock %}
+{% block crumbs %}<a href="/courses/{{ access.course.id }}">{{ access.course.name }}</a> / <a href="/sessions/{{ access.session.id }}">{{ access.session.name }}</a>{% endblock %}
+{% block content %}
+<h1>Progress</h1>
+{% if view.graders %}
+<section class="card"><table>
+  <thead><tr><th scope="col">Grader</th><th scope="col">Submitted</th><th scope="col">Progress</th></tr></thead>
+  <tbody>{% for grader, count in view.graders %}
+    <tr><td>{{ grader.name }}</td><td>{{ count }} of {{ view.group_count }}</td><td><progress max="{{ view.group_count or 1 }}" value="{{ count }}" aria-label="{{ grader.name }}"></progress></td></tr>{% endfor %}
+  </tbody>
+</table></section>
+{% else %}<p>No graders yet.</p>{% endif %}
+{% endblock %}

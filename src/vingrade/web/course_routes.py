@@ -6,7 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, Response
 
-from vingrade.grading import courses
+from vingrade.grading import courses, insight
 from vingrade.grading.access import course_access, session_access
 from vingrade.web.deps import AppSettings, CurrentUser, Now, Uow, go, page, show_link
 
@@ -56,6 +56,7 @@ def session_page(request: Request, session_id: UUID, uow: Uow, user: CurrentUser
         graders=graders,
         groups=groups,
         states=uow.results.states(session_id),
+        cautions=insight.cautions(uow, access),
         counts=uow.marks.counts_in_session(session_id),
         own=uow.marks.own_states(session_id, user.id) if access.is_assigned else {},
     )
