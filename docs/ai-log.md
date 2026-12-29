@@ -332,3 +332,16 @@ Copy this for each entry:
 | What was wrong | A test showed that the history was seven hours wrong: the database gives times in the time zone of its computer, but the page called them UTC. A server in UTC would have hidden this. The reviewer found that all tests had missed these: the file for Canvas could give a mark to the wrong student when names are almost the same or one student fits two rows; a download during finalising could contain an old mark; a confirmation to finalise also covered graders added later; a broken connection to the AI service gave an error page; and a name with a semicolon could become a formula. Found by the teammate: TO DO (Huy) |
 | How the instructions were refined | Times are converted before they are shown. All five problems are corrected, each with a test that was seen to fail without the correction. One finding needs a decision by the team: an instructor who also marks can see a final mark, reopen the group and then mark it, because M1 section 3 and BR-1 say different things |
 | Commit or pull request | [Pull request 18](https://github.com/phnam05/vingrade/pull/18) |
+
+## 2026-12-29: class summary and rubric suggestion (US-19, US-20)
+
+| Field | Record |
+|---|---|
+| Person | Nam |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | US-19, US-20, BR-12 and BR-13 |
+| What was generated | Two features that use the same AI adapter, and 22 tests with a pretend service |
+| How it was checked | The agent ran all checks, tried the rubric suggestion in a real browser with the practice mode, and broke six rules on purpose. A test noticed each one. **Gemini itself was never called.** Nam's own check: TO DO (Nam). |
+| What was wrong | The type checker found that the agent's change had left out the step that turns Gemini's answer into our own objects. The rubric form would have asked for another suggestion instead of saving, because it had no address of its own; the agent saw this while planning the page, and there is now a test for it |
+| How the instructions were refined | All three AI features now share one function for the request and its errors, so a new one cannot forget the time limit or the handling of a strange answer |
+| Commit or pull request | [Pull request 19](https://github.com/phnam05/vingrade/pull/19) |

@@ -1,13 +1,14 @@
-"""History, progress and grader comparison (US-14, US-15, US-16)."""
+"""History, progress, comparison and class summary (US-14, US-15, US-16, US-19)."""
 
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 
-from vingrade.grading import insight
-from vingrade.web.deps import CurrentUser, Uow, page
+from vingrade.grading import class_summary, insight
+from vingrade.grading.errors import AiUnavailableError
+from vingrade.web.deps import Ai, CurrentUser, Uow, page, problem
 
 router = APIRouter()
 
@@ -36,3 +37,16 @@ def comparison(
     return page(
         request, "comparison.html", view=view, access=view.access, minimum=insight.MIN_GROUPS
     )
+
+
+@router.post("/sessions/{session_id}/summary")
+def summary(
+    request: Request, session_id: UUID, uow: Uow, user: CurrentUser, assistant: Ai
+) -> Response:
+    """The summary is shown once and not stored."""
+    try:
+        view = class_summary.summarise_class(uow, assistant, user, session_id)
+    except AiUnavailableError:
+        text = "The AI service is not available. Nothing has changed."
+        return problem(request, 503, "No summary could be made", [text])
+    return page(request, "summary.html", view=view, access=view.access)

@@ -28,7 +28,18 @@
 <h1>Rubric</h1>
 {% if access.is_instructor %}
 {% if locked %}<p class="notice">Grading has started. You can correct the wording, but not the criteria, levels or points.</p>{% endif %}
-<form method="post" id="rubric">
+{% if not locked %}
+<details class="card" {{ "open" if brief }}>
+  <summary>Suggest a rubric with AI</summary>
+  <form method="post" action="/sessions/{{ access.session.id }}/rubric/suggestion">
+    <label>Text of the assignment <textarea name="brief" rows="8" maxlength="20000" required>
+{{ brief or "" }}</textarea></label>
+    <button class="btn">Suggest a rubric</button>
+    <p class="muted">Sends this text to Google’s Gemini. The suggestion replaces what is in the form below, but nothing is saved until you save it.</p>
+  </form>
+</details>
+{% endif %}
+<form method="post" action="/sessions/{{ access.session.id }}/rubric" id="rubric">
   <div id="criteria">{% for criterion in given %}{{ criterion_box(loop.index0, criterion) }}{% endfor %}</div>
   <div class="row">
     {% if not locked %}<button type="button" class="btn" data-add="criterion" hidden>Add criterion</button>{% endif %}

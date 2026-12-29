@@ -8,9 +8,12 @@ from uuid import UUID
 
 from vingrade.grading.models import (
     AccountLink,
+    CodedGroup,
     Course,
     Criterion,
+    CriterionInput,
     FeedbackDraft,
+    Finding,
     GraderAssignment,
     GradingSession,
     Group,
@@ -226,6 +229,14 @@ class Assistant(Protocol):
         self, criteria: Sequence[Criterion], notes: Sequence[Note]
     ) -> list[Sentence]:
         """Sentences may point to notes that do not exist. The caller must check this."""
+        ...
+
+    def summarise_class(self, groups: Sequence[CodedGroup]) -> list[Finding]:
+        """Findings may name codes that do not exist. The caller must check this."""
+        ...
+
+    def suggest_rubric(self, brief: str) -> list[CriterionInput]:
+        """A suggestion that may break the rules for rubrics. Saving checks them."""
         ...
 
 

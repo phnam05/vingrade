@@ -2,13 +2,12 @@
 
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass, field
 from decimal import Decimal
 from uuid import UUID
 
 from vingrade.grading.access import setup_access
 from vingrade.grading.errors import RuleError
-from vingrade.grading.models import Criterion, Level, User
+from vingrade.grading.models import Criterion, CriterionInput, Level, LevelInput, User
 from vingrade.grading.ports import UnitOfWork
 
 MAX_CRITERIA, MAX_LEVELS = 30, 10
@@ -16,21 +15,6 @@ LOCKED_PROBLEM = (
     "Grading has started, so criteria, levels and points cannot change. "
     "You can still correct the wording."
 )
-
-
-@dataclass
-class LevelInput:
-    """What the instructor typed, before it is checked."""
-
-    points: str = ""
-    description: str = ""
-
-
-@dataclass
-class CriterionInput:
-    name: str = ""
-    max_points: str = ""
-    levels: list[LevelInput] = field(default_factory=list)
 
 
 def format_points(points: Decimal) -> str:
