@@ -253,4 +253,4 @@ Copy this for each entry:
 | How it was checked | The agent ran all checks and built a rubric with four criteria in a real browser. It broke four rules on purpose. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Long) |
 | What was wrong | One of the four deliberate mistakes was not noticed: no test covered levels sent in a different order. Later, the app failed in the browser. The agent blamed the automatic reload of the development server and changed the start command, but the error came back. The real cause was a leftover process from its own earlier test. Found by the teammate: TO DO (Long) |
 | How the instructions were refined | The missing test was added. The agent tested its claim about the reload, found it wrong, and undid the change. Lesson: read the error and test an explanation before writing it into the code |
-| Commit or pull request | PRLINK |
+| Commit or pull request | [Pull request 12](https://github.com/phnam05/vingrade/pull/12) |
