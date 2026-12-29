@@ -5,6 +5,7 @@ from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 
 import pixeltable_pgserver
@@ -18,11 +19,18 @@ from vingrade.data.tables import metadata
 from vingrade.grading.accounts import hash_token
 from vingrade.grading.models import (
     Course,
+    Criterion,
+    CriterionScore,
     GraderAssignment,
     GradingSession,
+    Group,
+    Level,
+    Mark,
+    MarkState,
     Membership,
     Role,
     SignIn,
+    Student,
     User,
 )
 from vingrade.web.app import create_app
@@ -161,6 +169,64 @@ class World:
                 uow.courses.add_assignment(GraderAssignment(session.id, grader.id))
             uow.commit()
         return session
+
+    def rubric(self, session: GradingSession, *maximums: int) -> list[Criterion]:
+        """Criteria called C1, C2 and so on, with a level for every half point."""
+        criteria = [
+            Criterion(
+                session.id,
+                f"C{number}",
+                Decimal(maximum),
+                number,
+                [Level(Decimal(half) / 2, f"{half}/2 points") for half in range(maximum * 2 + 1)],
+            )
+            for number, maximum in enumerate(maximums, start=1)
+        ]
+        with self.uow() as uow:
+            uow.rubrics.replace(session.id, criteria)
+            uow.commit()
+        return criteria
+
+    def group(self, session: GradingSession, number: int, *students: str) -> Group:
+        members = [Student(name, position) for position, name in enumerate(students, start=1)]
+        group = Group(session.id, f"Group {number}", number, students=members)
+        with self.uow() as uow:
+            uow.groups.add(group)
+            uow.commit()
+        return group
+
+    def mark(
+        self,
+        group: Group,
+        grader: User,
+        *points: str,
+        draft: bool = False,
+        comment: str = "",
+        notes: tuple[str, ...] = (),
+    ) -> Mark:
+        """Points and notes follow the order of the rubric. An empty text means not scored."""
+        with self.uow() as uow:
+            criteria = uow.rubrics.criteria(group.session_id)
+            scores = [
+                CriterionScore(
+                    criterion.id,
+                    Decimal(points[i]) if i < len(points) and points[i] else None,
+                    notes[i] if i < len(notes) else "",
+                )
+                for i, criterion in enumerate(criteria)
+            ]
+            mark = Mark(
+                group.id,
+                grader.id,
+                updated_at=self.clock.now,
+                state=MarkState.DRAFT if draft else MarkState.SUBMITTED,
+                overall_comment=comment,
+                submitted_at=None if draft else self.clock.now,
+                scores=scores,
+            )
+            uow.marks.add(mark)
+            uow.commit()
+        return mark
 
 
 @dataclass
