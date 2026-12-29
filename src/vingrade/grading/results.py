@@ -7,9 +7,9 @@ from decimal import Decimal
 from fractions import Fraction
 from uuid import UUID
 
-from vingrade.grading.access import SessionAccess, group_access, may_see_marks
+from vingrade.grading.access import SessionAccess, group_access, may_see_final_mark, may_see_marks
 from vingrade.grading.errors import NotAllowedError, NotFoundError, RuleError
-from vingrade.grading.marking import MarkSummary, summarise
+from vingrade.grading.marking import GroupView, MarkSummary, summarise
 from vingrade.grading.models import (
     Action,
     Criterion,
@@ -55,6 +55,26 @@ class FinalMark:
     @property
     def total(self) -> Fraction:
         return sum(self.scores.values(), Fraction(0))
+
+
+@dataclass(frozen=True)
+class FinalResult:
+    """The official result of a finalised group."""
+
+    mark: FinalMark
+    comment: str
+    change_reason: str
+
+
+def view_final(uow: UnitOfWork, view: GroupView) -> FinalResult | None:
+    result = uow.results.result(view.group.id)
+    if result is None or result.state is not ResultState.FINALISED:
+        return None
+    if not may_see_final_mark(view.access, view.own_mark):
+        return None
+    summary = summarise(view.criteria, uow.marks.submitted(view.group.id))
+    mark = final_mark(result, view.criteria, summary)
+    return FinalResult(mark, result.final_comment, result.change_reason)
 
 
 def version_of(summary: MarkSummary) -> str:

@@ -163,6 +163,10 @@ class Marks(Protocol):
         """Submitted marks with their graders. Ask `may_see_marks` before calling this."""
         ...
 
+    def submitted_in_session(self, session_id: UUID) -> dict[UUID, list[tuple[User, Mark]]]:
+        """The same for all groups that have submitted marks, in one step."""
+        ...
+
     def count_submitted(self, group_id: UUID) -> int: ...
 
     def counts_in_session(self, session_id: UUID) -> dict[UUID, int]:
@@ -180,6 +184,10 @@ class Results(Protocol):
     def result(self, group_id: UUID) -> Result | None: ...
 
     def is_finalised(self, group_id: UUID) -> bool: ...
+
+    def finalised_in_session(self, session_id: UUID) -> dict[UUID, Result]:
+        """The results of the finalised groups."""
+        ...
 
     def states(self, session_id: UUID) -> dict[UUID, ResultState]:
         """The state of each group that has a result."""
