@@ -215,3 +215,16 @@ Copy this for each entry:
 | What was wrong | M1 lets an instructor make a reset link for a grader, without a limit. With that, an instructor could add someone else's grader to their own course, reset the password and get into the other course. Found by the agent while writing the rule. The permission reviewer (next entry) then found that two requests at the same moment could leave two working links, or keep a sign-in with the old password after a reset; that nothing recorded who made a link; and that link secrets were written to the server's log. Found by the teammate: TO DO (Kiên) |
 | How the instructions were refined | The app refuses such a link when the person is an instructor or also works in a course of another instructor. The team can still make one with a command. Requests about one account now wait for each other, with a test for each case, and the maker and time of a link are kept |
 | Commit or pull request | [Pull request 9](https://github.com/phnam05/vingrade/pull/9) |
+
+## 2026-12-29: a subagent and a skill for checking
+
+| Field | Record |
+|---|---|
+| Person | Nam |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | M3 asks for a scoped subagent and a custom skill. Both should do a job the project needs: finding hidden marks that leak, and checking a story in the same way every time |
+| What was generated | `permission-reviewer`, a subagent with only the tools for reading and searching, and `verify-story`, a skill with six steps and a script that breaks a rule on purpose |
+| How it was checked | The script was used on sign-in: it noticed all eight deliberate mistakes. The subagent's first review is recorded below. Nam's own check: TO DO (Nam). |
+| What was wrong | In its first review, of sign-in, the subagent reported five problems. The agent followed each one in the code and all five were real, although every test had passed. Four were corrected on the sign-in branch. The fifth, a link that stays valid after the grader joins another instructor's course, is corrected with US-02, which adds the code for joining. The subagent also pointed out a risk that comes from FR-17 itself: an instructor who makes a reset link for a grader could use it to sign in as that grader. For this first review, the new subagent was not loaded yet, so a general agent was told to follow its file |
+| How the instructions were refined | The app now records who made each link and when. Whether that is enough is a question for Nam and Kiên |
+| Commit or pull request | [Pull request 10](https://github.com/phnam05/vingrade/pull/10) |
