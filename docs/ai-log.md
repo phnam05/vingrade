@@ -214,4 +214,4 @@ Copy this for each entry:
 | How it was checked | The agent ran all checks; 44 tests passed. It then broke eight rules on purpose, and a test noticed each one. It also activated an account, entered a wrong password, signed in and signed out in a real browser. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Kiên) |
 | What was wrong | M1 lets an instructor make a reset link for a grader, without a limit. With that, an instructor could add someone else's grader to their own course, reset the password and get into the other course. Found by the agent while writing the rule. Found by the teammate: TO DO (Kiên) |
 | How the instructions were refined | The app refuses such a link when the person is an instructor or also works in a course of another instructor. The team can still make one with a command |
-| Commit or pull request | PRLINK |
+| Commit or pull request | [Pull request 9](https://github.com/phnam05/vingrade/pull/9) |
