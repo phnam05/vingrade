@@ -32,6 +32,8 @@ h2 { font-size: 17px; margin: 0 0 10px; }
 
 label { display: block; margin-bottom: 10px; font-weight: 600; }
 .row label { margin: 0; }
+.actions form { display: inline-block; margin: 0 4px 4px 0; }
+form.row { margin-top: 12px; }
 input, textarea, select { display: block; width: 100%; margin-top: 4px; padding: 8px 10px;
   border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); font-weight: 400; }
 input[type=checkbox], input[type=radio] { display: inline; width: auto; margin: 0 6px 0 0; }

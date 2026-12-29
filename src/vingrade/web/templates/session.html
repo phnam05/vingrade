@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ access.session.name }}{% endblock %}
+{% block crumbs %}<a href="/">Courses</a> / <a href="/courses/{{ access.course.id }}">{{ access.course.name }}</a>{% endblock %}
+{% block content %}
+<h1>{{ access.session.name }}</h1>
+{% if access.is_instructor %}
+<section class="card">
+  <h2>Graders</h2>
+  {% if graders %}
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Account</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for grader in graders %}
+      <tr>
+        <td>{{ grader.name }}{% if grader.id == user.id %} (you){% endif %}</td>
+        <td>{{ grader.email }}</td>
+        <td>{% if grader.password_hash %}<span class="badge ok">active</span>{% else %}<span class="badge warn">not activated</span>{% endif %}</td>
+        <td class="actions">
+          {% if grader.id != user.id %}
+          <form method="post" action="/courses/{{ access.course.id }}/graders/{{ grader.id }}/link"><button class="btn" aria-label="New password link for {{ grader.name }}">New password link</button></form>
+          {% endif %}
+          <form method="post" action="/sessions/{{ access.session.id }}/graders/{{ grader.id }}/remove"><button class="btn danger" aria-label="Remove {{ grader.name }}">Remove</button></form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">Graders can be added or removed at any time. Marks they submitted are kept and still count.</p>
+  {% else %}
+  <p>No graders yet.</p>
+  {% endif %}
+  <form method="post" action="/sessions/{{ access.session.id }}/graders" class="row">
+    <label>Email <input type="email" name="email" required></label>
+    <label>Name, if they are new to VinGrade <input name="name" maxlength="200"></label>
+    <button class="btn primary">Add grader</button>
+  </form>
+  {% if not access.is_assigned %}
+  <form method="post" action="/sessions/{{ access.session.id }}/graders" class="row">
+    <input type="hidden" name="email" value="{{ user.email }}">
+    <button class="btn">I will also mark in this session</button>
+  </form>
+  {% endif %}
+</section>
+<section class="card">
+  <h2>Name and time limits</h2>
+  <form method="post" action="/sessions/{{ access.session.id }}" class="row">
+    <label>Name <input name="name" maxlength="200" value="{{ access.session.name }}" required></label>
+    <label>Presentation time <input name="presentation" value="{{ access.session.presentation_seconds|limit }}" size="6" required></label>
+    <label>Q&amp;A time <input name="qa" value="{{ access.session.qa_seconds|limit }}" size="6" required></label>
+    <button class="btn">Save</button>
+  </form>
+  <p class="muted">Times are in minutes, such as 5 or 2:40.</p>
+</section>
+{% else %}
+<p>Presentations: {{ access.session.presentation_seconds|limit }}, Q&amp;A: {{ access.session.qa_seconds|limit }} (minutes).</p>
+{% endif %}
+{% endblock %}
