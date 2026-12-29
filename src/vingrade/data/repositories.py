@@ -281,6 +281,19 @@ class SqlMarks:
         )
         return [(user, mark) for user, mark in rows]
 
+    def submitted_in_session(self, session_id: UUID) -> dict[UUID, list[tuple[User, Mark]]]:
+        rows = self._session.execute(
+            select(User, Mark)
+            .join(t.marks, t.marks.c.user_id == t.users.c.id)
+            .join(t.groups, t.groups.c.id == t.marks.c.group_id)
+            .where(t.groups.c.session_id == session_id, t.marks.c.state == MarkState.SUBMITTED)
+            .order_by(t.users.c.name, t.users.c.id)
+        )
+        found: dict[UUID, list[tuple[User, Mark]]] = {}
+        for user, mark in rows:
+            found.setdefault(mark.group_id, []).append((user, mark))
+        return found
+
     def count_submitted(self, group_id: UUID) -> int:
         return (
             self._session.scalar(
@@ -326,6 +339,14 @@ class SqlResults:
     def is_finalised(self, group_id: UUID) -> bool:
         state = select(t.results.c.state).where(t.results.c.group_id == group_id)
         return self._session.scalar(state) is ResultState.FINALISED
+
+    def finalised_in_session(self, session_id: UUID) -> dict[UUID, Result]:
+        results = self._session.scalars(
+            select(Result)
+            .join(t.groups, t.groups.c.id == t.results.c.group_id)
+            .where(t.groups.c.session_id == session_id, t.results.c.state == ResultState.FINALISED)
+        )
+        return {result.group_id: result for result in results}
 
     def states(self, session_id: UUID) -> dict[UUID, ResultState]:
         rows = self._session.execute(
