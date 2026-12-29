@@ -6,7 +6,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from conftest import PASSWORD, Clock, World
+from conftest import PASSWORD, Clock, InBackground, World
 from vingrade.grading import accounts
 from vingrade.grading.errors import RuleError
 from vingrade.grading.models import User
@@ -121,7 +121,7 @@ def test_secrets_are_not_stored(world: World, anonymous: TestClient) -> None:
         user = uow.accounts.user_by_email("mai@example.com")
         assert user is not None and user.password_hash is not None
         assert user.password_hash.startswith("$argon2id$")
-        assert uow.accounts.link_for_update(link.removeprefix("/link/")) is None
+        assert uow.accounts.link(link.removeprefix("/link/")) is None
         assert uow.accounts.sign_in(anonymous.cookies[COOKIE]) is None
 
 
@@ -325,3 +325,57 @@ def test_too_long_values() -> None:
         accounts.clean_name("a" * 201)
     with pytest.raises(RuleError):
         accounts.clean_name("  ")
+
+
+# --- Two requests at the same time (found by the permission reviewer) ---
+
+
+def test_two_link_requests_at_once_leave_one_working_link(world: World) -> None:
+    duc = world.person("Duc")
+    now = world.clock.now
+    with world.uow() as first:
+        one = accounts.issue_link(first, duc, now)
+        second = InBackground(
+            lambda: accounts.link_from_team(world.uow().__enter__(), duc.email, now)
+        )
+        assert second.is_waiting()
+        first.commit()
+    two = second.result()
+
+    with world.uow() as uow:
+        assert accounts.usable_link(uow, two.token, now)
+        with pytest.raises(RuleError):
+            accounts.usable_link(uow, one.token, now)
+
+
+def test_a_reset_waits_for_a_sign_in_that_is_being_checked(world: World) -> None:
+    """Otherwise a sign-in with the old password could be saved just after the reset."""
+    duc = world.person("Duc")
+    now = world.clock.now
+    with world.uow() as uow:
+        token = accounts.link_from_team(uow, duc.email, now).token
+
+    with world.uow() as checking:
+        checking.accounts.lock_email(duc.email)
+        hasher = world.app.state.hasher
+        reset = InBackground(
+            lambda: accounts.set_password(world.uow().__enter__(), hasher, token, PASSWORD, now)
+        )
+        assert reset.is_waiting()
+    assert reset.result().email == duc.email
+
+
+def test_who_made_a_link_is_kept(world: World, people: dict[str, User]) -> None:
+    address = f"/courses/{people['A'].id}/graders/{people['Duc'].id}/link"
+    for _ in range(2):
+        world.browser_of(people["Mai"]).post(address)
+
+    with world.uow() as uow:
+        links = uow.accounts.links_of(people["Duc"].id)
+        assert [link.created_by for link in links] == [people["Mai"].id] * 2
+        assert [link.created_at for link in links] == [world.clock.now] * 2
+
+
+def test_an_invented_link_does_not_work(anonymous: TestClient) -> None:
+    assert anonymous.get("/link/made-up").status_code == 410
+    assert set_password(anonymous, "/link/made-up") == 400

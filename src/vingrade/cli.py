@@ -49,7 +49,10 @@ def main(arguments: Sequence[str] | None = None) -> None:
     engine = make_engine(settings.database_url)
     migrate(engine)
     if options.command == "dev":
-        uvicorn.run("vingrade.web.app:app", port=8000, reload=True, reload_dirs=["src"])
+        # No access log: it would contain the secret part of password links.
+        uvicorn.run(
+            "vingrade.web.app:app", port=8000, reload=True, reload_dirs=["src"], access_log=False
+        )
     elif options.command in ("create-instructor", "reset-link"):
         try:
             with SqlUnitOfWork(make_sessions(engine)) as uow:

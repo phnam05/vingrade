@@ -35,6 +35,8 @@ class AccountLink:
     purpose: LinkPurpose
     token_hash: str
     expires_at: datetime
+    created_at: datetime
+    created_by: UUID | None = None  # empty when the team used a command
     used_at: datetime | None = None
     id: UUID = field(default_factory=uuid4)
 

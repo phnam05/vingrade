@@ -72,6 +72,8 @@ account_links = Table(
     Column("purpose", enum_type(models.LinkPurpose), nullable=False),
     Column("token_hash", String(64), nullable=False, unique=True),
     Column("expires_at", DateTime(timezone=True), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("created_by", Uuid, ForeignKey("users.id", ondelete="SET NULL")),
     Column("used_at", DateTime(timezone=True)),
 )
 

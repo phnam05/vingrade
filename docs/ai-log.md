@@ -210,10 +210,10 @@ Copy this for each entry:
 | Person | Nam (first version), Kiên (check and corrections) |
 | Agent and model | Claude Code, Claude Opus 5.6 |
 | What was specified | US-01, FR-1, FR-2, FR-17, FR-18 and NFR-2 from M1, the layers and patterns in the architecture, and PostgreSQL from a Python package |
-| What was generated | The rules, database tables and pages for accounts, two commands for the team, test setup with a real PostgreSQL, 44 tests, and a script that breaks a rule on purpose |
-| How it was checked | The agent ran all checks; 44 tests passed. It then broke eight rules on purpose, and a test noticed each one. It also activated an account, entered a wrong password, signed in and signed out in a real browser. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Kiên) |
-| What was wrong | M1 lets an instructor make a reset link for a grader, without a limit. With that, an instructor could add someone else's grader to their own course, reset the password and get into the other course. Found by the agent while writing the rule. Found by the teammate: TO DO (Kiên) |
-| How the instructions were refined | The app refuses such a link when the person is an instructor or also works in a course of another instructor. The team can still make one with a command |
+| What was generated | The rules, database tables and pages for accounts, two commands for the team, test setup with a real PostgreSQL, 48 tests, and a script that breaks a rule on purpose |
+| How it was checked | The agent ran all checks; 48 tests passed. It then broke ten rules on purpose, and a test noticed each one. It also activated an account, entered a wrong password, signed in and signed out in a real browser. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Kiên) |
+| What was wrong | M1 lets an instructor make a reset link for a grader, without a limit. With that, an instructor could add someone else's grader to their own course, reset the password and get into the other course. Found by the agent while writing the rule. The permission reviewer (next entry) then found that two requests at the same moment could leave two working links, or keep a sign-in with the old password after a reset; that nothing recorded who made a link; and that link secrets were written to the server's log. Found by the teammate: TO DO (Kiên) |
+| How the instructions were refined | The app refuses such a link when the person is an instructor or also works in a course of another instructor. The team can still make one with a command. Requests about one account now wait for each other, with a test for each case, and the maker and time of a link are kept |
 | Commit or pull request | [Pull request 9](https://github.com/phnam05/vingrade/pull/9) |
 
 ## 2026-12-29: a subagent and a skill for checking
