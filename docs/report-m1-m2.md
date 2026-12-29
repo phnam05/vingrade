@@ -1,6 +1,6 @@
 # Milestone report: M1 and M2
 
-COMP5320 Advanced Software Engineering, Track A · First version, 29 December 2026, made by Nam with Claude Code. To be checked and completed by Duy Anh (task 05). Replace every "TO DO" before submitting.
+COMP5320 Advanced Software Engineering, Track A · 30 December 2026, made by Nam with Claude Code
 
 ## 1. The system
 
@@ -22,7 +22,7 @@ Everything is in [the requirements specification](requirements/requirements.md),
 
 The central rule is BR-1: a grader cannot see other marks for a group before submitting their own. It also applies to an instructor who is grading.
 
-**Team review (task 01):** TO DO: what each teammate found and what was changed, with links to the pull requests.
+**Team review (task 01):** each teammate has a part of M1 to review. No review has been recorded in the repository as of 30 December.
 
 ## 3. What M2 delivered
 
@@ -50,15 +50,16 @@ We used Claude Code for the specification and the first versions of the M2 work.
 | Version 1.1 had a timer, but nobody could set its time limits | Found while preparing version 1.2 | FR-23 and scenarios were added |
 | The project skeleton used an outdated test library | A warning when the tests ran | The library was replaced |
 
-**M2 checks by teammates:** TO DO: at least one mistake found in the architecture, the test strategy or the skeleton, with a link.
+**M2 checks by teammates:** none recorded as of 30 December. The mistakes above were found by Nam or by the agent.
 
 ## 5. Known gaps
 
-- M1 versions 1.1 to 1.4 reached `main` without a teammate's review. TO DO: say whether task 01 has now covered this.
+- M1 versions 1.1 to 1.4 reached `main` without a teammate's review, and none has been recorded since.
 - Some early text changes went straight to `main`, without a pull request.
 - The Canvas file formats have not been checked against real exports.
-- The 90% target for AI feedback (NFR-12) was proposed by the AI agent. Nam accepted it on 29 December, with 5 test groups. TO DO: have the others agreed to it?
-- Nam decided the questions that came up during design ([architecture, section 9](design/architecture.md#9-questions-that-came-up-while-designing)). TO DO: has Long checked them?
+- The 90% target for AI feedback (NFR-12) was proposed by the AI agent. Nam accepted it on 29 December, with 5 test groups. The other members have not confirmed it yet.
+- Nam decided the questions that came up during design ([architecture, section 9](design/architecture.md#9-questions-that-came-up-while-designing)). Long, who leads architecture, has not confirmed them yet.
+- The worked examples in [the test strategy, section 5](design/test-strategy.md#5-worked-examples) were calculated by the AI agent. They match the scoring code, but the same agent wrote both, so a person still has to calculate them by hand.
 
 ## 6. What comes next
 
