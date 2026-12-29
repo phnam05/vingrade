@@ -266,4 +266,4 @@ Copy this for each entry:
 | How it was checked | The agent ran all checks and imported an invented Canvas file with 98 rows in a real browser. It broke six rules on purpose, and a test noticed each one. The coverage report showed one case that was not tested, two people changing the same group at once, and a test was added. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Long) |
 | What was wrong | M1 does not say what happens to students whom Canvas lists without a group. As an error, they would stop the import of an unchanged Canvas file. The column names of the Canvas export come from the agent's knowledge and have not been compared with a real file. Found by the teammate: TO DO (Long) |
 | How the instructions were refined | Students without a group are now shown in the preview and not imported. Comparing with a real export is a step in task 14 |
-| Commit or pull request | PRLINK |
+| Commit or pull request | [Pull request 13](https://github.com/phnam05/vingrade/pull/13) |
