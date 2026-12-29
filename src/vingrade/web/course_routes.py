@@ -56,7 +56,8 @@ def session_page(request: Request, session_id: UUID, uow: Uow, user: CurrentUser
         graders=graders,
         groups=groups,
         states=uow.results.states(session_id),
-        cautions=insight.cautions(uow, access),
+        # Graders see the sign on the page of a group. Here it would load all marks every time.
+        cautions=insight.cautions(uow, access) if access.is_instructor else {},
         counts=uow.marks.counts_in_session(session_id),
         own=uow.marks.own_states(session_id, user.id) if access.is_assigned else {},
     )

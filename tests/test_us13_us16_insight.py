@@ -87,7 +87,8 @@ def test_a_caution_sign_does_not_reveal_marks(setup: Setup, criteria: list[Crite
     for who in ("khoa", "mai"):
         for address in (f"/groups/{group.id}", f"/sessions/{setup.session.id}"):
             assert "differ by" not in text_of(setup, address, who)
-    assert "differ by 8" in text_of(setup, f"/sessions/{setup.session.id}", "duc")
+    assert "differ by 8" in text_of(setup, f"/groups/{group.id}", "duc")
+    assert "differ by" not in text_of(setup, f"/sessions/{setup.session.id}", "duc")
 
 
 # --- US-14: history ---
