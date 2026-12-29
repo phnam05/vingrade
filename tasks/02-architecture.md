@@ -29,7 +29,7 @@ A first version already exists, made by Nam with Claude Code so that nobody has 
 2. **Before opening the document**, draw the main objects on paper: course, session, rubric, criterion, level, group, student, user, role, mark, result, history entry, time limit, AI draft. How do they connect?
 3. Read the document and compare it with your drawing. Write down every difference and everything you don't understand.
 4. Paste the prompt below into your agent. Decide yourself which of its findings are real.
-5. Correct the document. Answer the open questions at its end with Nam.
+5. Correct the document. Section 9 lists questions Nam has already decided. Tell Nam if you disagree with an answer.
 
 The document must have:
 - a component diagram with the three layers, the database, and the Gemini Flash API
