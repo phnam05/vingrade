@@ -122,6 +122,19 @@ def test_finalise_with_a_mark_missing(setup: Setup, group: Group) -> None:
     assert shown_mark(setup, group) == "7.5"
 
 
+def test_a_grader_added_after_the_warning_needs_a_new_one(setup: Setup, group: Group) -> None:
+    mai = setup.as_("mai")
+    for name in ("Khoa", "Binh"):
+        person = setup.world.person(name)
+        mai.post(f"/sessions/{setup.session.id}/graders", data={"email": person.email})
+        status, page = finalise(setup, group, confirmed="yes", asked=str(setup.duc.id))
+        assert (status, name in page.split("Not submitted yet")[1]) == (400, True)
+    found = re.search(r'name="asked" value="([^"]+)"', page)
+    assert found
+
+    assert finalise(setup, group, confirmed="yes", asked=found[1])[0] == 303
+
+
 # --- BR-9 and mistakes ---
 
 
