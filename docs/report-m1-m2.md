@@ -35,7 +35,7 @@ The central rule is BR-1: a grader cannot see other marks for a group before sub
 
 The code so far is a skeleton: the app starts and answers a health check. No grading feature has been built yet.
 
-**CI proof:** [first run on GitHub](https://github.com/phnam05/vingrade/actions/runs/52387002791). TO DO: link to the run that failed on purpose and the one that passed after it.
+**CI proof:** [first run on GitHub](https://github.com/phnam05/vingrade/actions/runs/52387002791). In [pull request 8](https://github.com/phnam05/vingrade/pull/8), a test was broken on purpose and [the pipeline failed](https://github.com/phnam05/vingrade/actions/runs/52452052088). The mistake was undone and [it passed again](https://github.com/phnam05/vingrade/actions/runs/52452157841). Nam's agent ran this.
 
 **Design in one example.** Checks for hidden marks are in the `grading` layer. If a grader has not submitted, the other marks are not even loaded from the database, so they cannot reach the browser by accident.
 
