@@ -292,4 +292,4 @@ Copy this for each entry:
 | How it was checked | The agent ran all checks and finalised a group in a real browser. It broke five rules on purpose; four were noticed at once. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Duy Anh) |
 | What was wrong | A test showed that finalising a second time with other scores crashed, because the new scores were saved before the old ones were removed. No test noticed when the lock on a group was removed, and the first two attempts at a test were too weak, because the database also waits for another reason. A screenshot showed that a finalised group still said that marks can be changed. Found by the teammate: TO DO (Duy Anh) |
 | How the instructions were refined | The scores of an earlier time are now reused. The lock is tested on a reopened group, and the test was seen to fail without the lock |
-| Commit or pull request | PRLINK |
+| Commit or pull request | [Pull request 15](https://github.com/phnam05/vingrade/pull/15) |
