@@ -8,6 +8,8 @@ from pathlib import Path
 import uvicorn
 
 from vingrade.data.database import SqlUnitOfWork, make_engine, make_sessions, migrate
+from vingrade.data.passwords import Argon2Hasher
+from vingrade.demo import create_demo
 from vingrade.grading import accounts
 from vingrade.grading.errors import RuleError
 from vingrade.web.deps import utc_now
@@ -40,6 +42,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
     create = commands.add_parser("create-instructor", help="create an instructor account")
     create.add_argument("email")
     create.add_argument("name")
+    commands.add_parser("demo", help="add an invented course in the middle of grading")
     link = commands.add_parser("reset-link", help="make a new password link for any account")
     link.add_argument("email")
     options = parser.parse_args(arguments)
@@ -64,4 +67,13 @@ def main(arguments: Sequence[str] | None = None) -> None:
             raise SystemExit(str(error)) from None
         print(f"Send this link to {new.user.name}. It works once and is a secret:")
         print(f"{settings.public_url or DEV_ADDRESS}/link/{new.token}")
+    elif options.command == "demo":
+        try:
+            with SqlUnitOfWork(make_sessions(engine)) as uow:
+                passwords = create_demo(uow, Argon2Hasher(), utc_now())
+        except RuleError as error:
+            raise SystemExit(str(error)) from None
+        print("Created an invented course. The passwords are shown only now:")
+        for email, password in passwords.items():
+            print(f"  {email}  {password}")
     engine.dispose()

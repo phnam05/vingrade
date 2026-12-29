@@ -37,3 +37,28 @@ def test_reset_link(capsys: pytest.CaptureFixture[str], world: World) -> None:
 def test_mistakes_are_explained() -> None:
     with pytest.raises(SystemExit, match="valid email"):
         cli.main(["create-instructor", "mai", "Mai Tran"])
+
+
+def test_demo_data(
+    capsys: pytest.CaptureFixture[str], app: FastAPI, world: World, anonymous: TestClient
+) -> None:
+    cli.main(["demo"])
+
+    passwords = dict(re.findall(r"(\S+@example\.com)  (\S+)", capsys.readouterr().out))
+    assert len(passwords) == len(set(passwords.values())) == 4
+    with world.uow() as uow:
+        mai = uow.accounts.user_by_email("mai.demo@example.com")
+        assert mai is not None
+        [(course, _)] = uow.courses.courses_of(mai.id)
+        [session] = uow.courses.sessions_of(course.id)
+        listed = uow.groups.groups_of(session.id)
+        assert (len(listed), sum(len(one.students) for one in listed)) == (32, 97)
+        assert len(uow.results.finalised_in_session(session.id)) == 6
+        assert sorted(uow.marks.counts_by_grader(session.id).values()) == [20, 28, 28]
+    page = world.browser_of(mai).get(f"/sessions/{session.id}/comparison")
+    assert "Based on the 20 groups" in page.text
+    answer = anonymous.post("/sign-in", data={"email": mai.email, "password": passwords[mai.email]})
+    assert answer.status_code == 303
+
+    with pytest.raises(SystemExit, match="already there"):
+        cli.main(["demo"])
