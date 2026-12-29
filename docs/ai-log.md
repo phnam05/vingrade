@@ -358,3 +358,16 @@ Copy this for each entry:
 | What was wrong | The scanners found nothing serious, although the reviews of the last days had found real problems. The first speed test showed that the list of groups was slow (95% within 547 ms), because the caution signs loaded all marks for every grader. Found by the teammate: TO DO (Kiên) |
 | How the instructions were refined | The signs in the list are now only for instructors, as US-13 says. All requests: 95% within 211 ms instead of 439 ms on the same computer |
 | Commit or pull request | [Pull request 20](https://github.com/phnam05/vingrade/pull/20) |
+
+## 2026-12-29: drafts of the M3 and M4 reports
+
+| Field | Record |
+|---|---|
+| Person | Nam (first version). Everyone fills in their own parts |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | The M3 and M4 items of the course instructions, at most three pages each, with facts from the repository only |
+| What was generated | `docs/report-m3.md`, `docs/report-m4.md` and two empty contribution statements |
+| How it was checked | The agent added up the numbers from the entries above and tried all open pull requests together on a local copy: no conflicts. Nam's own check: TO DO (Nam). |
+| What was wrong | The agent first counted seven threats to the app in the threat model; there are eight. It also wrote that `main` cannot be protected because the repository is private. A check on GitHub showed that it is public |
+| How the instructions were refined | Not needed yet. |
+| Commit or pull request | [Pull request 21](https://github.com/phnam05/vingrade/pull/21) |
