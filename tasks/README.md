@@ -28,6 +28,7 @@ Each feature has a first version on its own branch and a pull request. The owner
 | [18 Check AI feedback drafts (US-18)](18-ai-feedback.md) | Nam | Sun Jan 10 | Huy |
 | [19 Check caution signs, history, progress and comparison (US-13 to US-16)](19-insight.md) | Huy | Sun Jan 10 | Kiên |
 | [20 Check the class summary and rubric suggestion (US-19, US-20)](20-ai-summary-and-rubric.md) | Nam | Sun Jan 10 | Long |
+| [21 Check security and the release files (M4, M5)](21-security-and-release.md) | Kiên | Wed Jan 13 | Nam |
 
 ## What counts as finished
 
