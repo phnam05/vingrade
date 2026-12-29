@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, func, insert, select
+from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.orm import Session
 
 from vingrade.data import tables as t
@@ -26,17 +26,26 @@ class SqlAccounts:
         return self._session.scalar(select(User).where(t.users.c.email == email))
 
     def replace_link(self, link: AccountLink) -> None:
-        links = t.account_links
-        self._session.execute(
-            delete(links).where(links.c.user_id == link.user_id, links.c.used_at.is_(None))
-        )
+        self.cancel_links(link.user_id, link.created_at)
         self._session.add(link)
 
-    def link_for_update(self, token_hash: str) -> AccountLink | None:
+    def cancel_links(self, user_id: UUID, now: datetime) -> None:
+        links = t.account_links
+        self._session.execute(
+            update(links)
+            .where(links.c.user_id == user_id, links.c.used_at.is_(None), links.c.expires_at > now)
+            .values(expires_at=now)
+        )
+
+    def links_of(self, user_id: UUID) -> Sequence[AccountLink]:
+        return self._session.scalars(
+            select(AccountLink).where(t.account_links.c.user_id == user_id)
+        ).all()
+
+    def link(self, token_hash: str) -> AccountLink | None:
         return self._session.scalar(
             select(AccountLink)
             .where(t.account_links.c.token_hash == token_hash)
-            .with_for_update()
             .execution_options(populate_existing=True)
         )
 

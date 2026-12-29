@@ -25,15 +25,21 @@ class Accounts(Protocol):
     def user_by_email(self, email: str) -> User | None: ...
 
     def replace_link(self, link: AccountLink) -> None:
-        """Save a link and remove the user's older unused links."""
+        """Save a link and end the user's older ones. They are kept as a record."""
         ...
 
-    def link_for_update(self, token_hash: str) -> AccountLink | None:
-        """Load a link and lock it, so two requests cannot both use it."""
+    def cancel_links(self, user_id: UUID, now: datetime) -> None:
+        """End the user's unused links."""
         ...
+
+    def link(self, token_hash: str) -> AccountLink | None:
+        """Read the link again from the database, even if it was loaded before."""
+        ...
+
+    def links_of(self, user_id: UUID) -> Sequence[AccountLink]: ...
 
     def lock_email(self, email: str) -> None:
-        """Let only one sign-in attempt for this address run at a time."""
+        """Let only one sign-in, new link or new password for this address run at a time."""
         ...
 
     def latest_failures(self, email: str, limit: int) -> Sequence[datetime]:

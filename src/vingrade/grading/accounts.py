@@ -55,8 +55,11 @@ def clean_name(name: str, what: str = "name") -> str:
     return cleaned
 
 
-def issue_link(uow: UnitOfWork, user: User, now: datetime) -> NewLink:
+def issue_link(
+    uow: UnitOfWork, user: User, now: datetime, created_by: User | None = None
+) -> NewLink:
     """Create a link that sets a password. It replaces the user's older links."""
+    uow.accounts.lock_email(user.email)
     purpose = LinkPurpose.ACTIVATE if user.password_hash is None else LinkPurpose.RESET
     token = secrets.token_urlsafe(32)
     uow.accounts.replace_link(
@@ -65,6 +68,8 @@ def issue_link(uow: UnitOfWork, user: User, now: datetime) -> NewLink:
             purpose=purpose,
             token_hash=hash_token(token),
             expires_at=now + LINK_LASTS[purpose],
+            created_at=now,
+            created_by=created_by.id if created_by else None,
         )
     )
     return NewLink(user=user, purpose=purpose, token=token)
@@ -116,15 +121,19 @@ def link_for_grader(
                 "This person also works in another instructor's course. "
                 "Ask the VinGrade team to make the link."
             )
-    link = issue_link(uow, grader, now)
+    link = issue_link(uow, grader, now, actor)
     uow.commit()
     return link
 
 
 def usable_link(uow: UnitOfWork, token: str, now: datetime) -> tuple[AccountLink, User]:
     """The link and its owner, or an explanation why it does not work."""
-    link = uow.accounts.link_for_update(hash_token(token))
+    link = uow.accounts.link(hash_token(token))
     user = uow.accounts.user(link.user_id) if link else None
+    if user is not None:
+        # Wait for any other request about this account, then look at the link again.
+        uow.accounts.lock_email(user.email)
+        link = uow.accounts.link(hash_token(token))
     if link is None or user is None or link.used_at is not None or now >= link.expires_at:
         raise RuleError(LINK_PROBLEM)
     return link, user

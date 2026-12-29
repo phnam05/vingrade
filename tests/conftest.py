@@ -2,6 +2,7 @@
 
 import tempfile
 from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -77,6 +78,27 @@ def browser(app: FastAPI) -> TestClient:
 @pytest.fixture
 def anonymous(app: FastAPI) -> TestClient:
     return browser(app)
+
+
+class InBackground[T]:
+    """Runs a second request at the same time, to test that it waits for the first one."""
+
+    def __init__(self, work: Callable[[], T]) -> None:
+        self._pool = ThreadPoolExecutor(max_workers=1)
+        self._future = self._pool.submit(work)
+
+    def is_waiting(self) -> bool:
+        try:
+            self._future.result(timeout=0.7)
+        except TimeoutError:
+            return True
+        return False
+
+    def result(self) -> T:
+        try:
+            return self._future.result(timeout=10)
+        finally:
+            self._pool.shutdown()
 
 
 class World:
