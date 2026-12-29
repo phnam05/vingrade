@@ -27,6 +27,7 @@ Each feature has a first version on its own branch and a pull request. The owner
 | [17 Check feedback sheets and exports (US-10, US-12)](17-results.md) | Duy Anh | Sat Jan 9 | Long |
 | [18 Check AI feedback drafts (US-18)](18-ai-feedback.md) | Nam | Sun Jan 10 | Huy |
 | [19 Check caution signs, history, progress and comparison (US-13 to US-16)](19-insight.md) | Huy | Sun Jan 10 | Kiên |
+| [20 Check the class summary and rubric suggestion (US-19, US-20)](20-ai-summary-and-rubric.md) | Nam | Sun Jan 10 | Long |
 
 ## What counts as finished
 
