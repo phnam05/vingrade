@@ -1,6 +1,9 @@
 """Shared test setup: a real PostgreSQL database, a clock we control, and signed-in browsers."""
 
+import socket
 import tempfile
+import threading
+import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -10,8 +13,10 @@ from pathlib import Path
 
 import pixeltable_pgserver
 import pytest
+import uvicorn
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from playwright.sync_api import Browser, sync_playwright
 from sqlalchemy import text
 
 from vingrade.data.database import SqlUnitOfWork, make_engine, migrate
@@ -273,3 +278,30 @@ def setup(world: World) -> Setup:
 @pytest.fixture
 def world(app: FastAPI, clock: Clock) -> World:
     return World(app, clock)
+
+
+# --- For the tests in `browser`: a real browser and a real server ---
+
+
+@pytest.fixture(scope="session")
+def chromium() -> Iterator[Browser]:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        yield browser
+        browser.close()
+
+
+@pytest.fixture
+def server(setup: Setup) -> Iterator[str]:
+    """The real app on a free port, with the test database."""
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    running = uvicorn.Server(uvicorn.Config(setup.world.app, port=port, log_level="warning"))
+    thread = threading.Thread(target=running.run)
+    thread.start()
+    while not running.started:
+        time.sleep(0.05)
+    yield f"http://127.0.0.1:{port}"
+    running.should_exit = True
+    thread.join()

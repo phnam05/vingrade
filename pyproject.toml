@@ -56,6 +56,7 @@ omit = ["*/migrations/*"]
 
 [dependency-groups]
 dev = [
+    "axe-playwright-python>=0.1.10",
     "httpx2>=2.18.4",
     "mypy>=2.5.0",
     "pixeltable-pgserver>=0.7.2",
