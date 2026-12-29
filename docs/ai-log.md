@@ -318,4 +318,4 @@ Copy this for each entry:
 | How it was checked | The agent ran all checks and tried the page in a real browser with the practice mode. It broke seven rules on purpose. **Gemini itself was never called, because there is no key yet**, so the request format comes from the documentation only. NFR-12 (90% supported sentences) is not measured. Nam's own check: TO DO (Nam). |
 | What was wrong | Google recommends a newer interface than the one the agent knew. By default it stores every request at Google. Two of the deliberate mistakes were not noticed: one was harmless, because the page hides the draft as well; the other showed that no test checked whether a database connection stays busy while the AI is writing |
 | How the instructions were refined | The agent read the documentation before writing the adapter and switched the storing off, with a test for it. The missing test was added |
-| Commit or pull request | PRLINK |
+| Commit or pull request | [Pull request 17](https://github.com/phnam05/vingrade/pull/17) |
