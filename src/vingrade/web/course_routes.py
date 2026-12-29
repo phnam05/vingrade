@@ -48,7 +48,8 @@ def create_session(
 def session_page(request: Request, session_id: UUID, uow: Uow, user: CurrentUser) -> HTMLResponse:
     access = session_access(uow, user, session_id)
     graders = uow.courses.graders_of(session_id)
-    return page(request, "session.html", access=access, graders=graders)
+    groups = uow.groups.groups_of(session_id)
+    return page(request, "session.html", access=access, graders=graders, groups=groups)
 
 
 @router.post("/sessions/{session_id}")

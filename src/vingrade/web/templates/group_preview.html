@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Check the file{% endblock %}
+{% block crumbs %}<a href="/courses/{{ access.course.id }}">{{ access.course.name }}</a> / <a href="/sessions/{{ access.session.id }}">{{ access.session.name }}</a> / <a href="/sessions/{{ access.session.id }}/groups">Groups</a>{% endblock %}
+{% block content %}
+{% if file.problems %}
+<h1>The file has problems</h1>
+<p>Nothing was imported. Correct the file, then <a href="/sessions/{{ access.session.id }}/groups">choose it again</a>. Row 1 is the row with the column names.</p>
+{% else %}
+<h1>{{ file.groups|length }} groups with {{ file.student_count }} students</h1>
+{% if file.without_group %}
+<p class="caution">Not imported, because they are in no group: {{ file.without_group|join(", ") }}. You can add them to a group later.</p>
+{% endif %}
+{% if replaces %}<p class="caution">This replaces the {{ replaces }} groups that are there now.</p>{% endif %}
+<form method="post" action="/sessions/{{ access.session.id }}/groups/import" class="row">
+  <textarea name="text" hidden>
+{{ text }}</textarea>
+  <button class="btn primary">Import these groups</button>
+  <a class="btn" href="/sessions/{{ access.session.id }}/groups">Cancel</a>
+</form>
+<table>
+  <thead><tr><th>Order</th><th>Group</th><th>Students</th></tr></thead>
+  <tbody>{% for group in file.groups %}<tr><td>{{ loop.index }}</td><td>{{ group.name }}</td><td>{{ group.students|map(attribute="name")|join(", ") }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+{% endblock %}

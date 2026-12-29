@@ -121,11 +121,17 @@ class Rubrics(Protocol):
 class Groups(Protocol):
     def add(self, group: Group) -> None: ...
 
-    def group(self, group_id: UUID) -> Group | None: ...
+    def group(self, group_id: UUID) -> Group | None:
+        """Read the group again from the database, even if it was loaded before."""
+        ...
 
     def groups_of(self, session_id: UUID) -> Sequence[Group]:
         """In presentation order."""
         ...
+
+    def replace(self, session_id: UUID, groups: Sequence[Group]) -> None: ...
+
+    def delete(self, group: Group) -> None: ...
 
 
 class Marks(Protocol):
@@ -133,6 +139,10 @@ class Marks(Protocol):
 
     def any_in_session(self, session_id: UUID) -> bool:
         """Does any mark exist, including drafts?"""
+        ...
+
+    def graders_with_marks(self, group_id: UUID) -> Sequence[User]:
+        """Who has a mark for this group, including drafts. Not what is in it."""
         ...
 
 
