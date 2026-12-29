@@ -215,3 +215,50 @@ class Result:
     change_reason: str = ""
     scores: list[FinalScore] = field(default_factory=list)
     id: UUID = field(default_factory=uuid4)
+
+
+class DraftState(StrEnum):
+    WAITING = "waiting"
+    APPROVED = "approved"
+
+
+class SentenceKind(StrEnum):
+    STRENGTH = "strength"
+    IMPROVEMENT = "improvement"
+
+
+@dataclass(frozen=True)
+class Note:
+    """A copy of one comment by a grader, without a name or a mark (BR-13).
+
+    The criterion is empty for an overall comment.
+    """
+
+    text: str
+    criterion_id: UUID | None = None
+
+
+@dataclass(frozen=True)
+class Sentence:
+    """`sources` holds places in the draft's list of notes. Only places that exist are kept."""
+
+    text: str
+    kind: SentenceKind
+    criterion_id: UUID | None = None
+    sources: tuple[int, ...] = ()
+
+
+@dataclass(eq=False)
+class FeedbackDraft:
+    """What the AI proposed. It becomes a final comment only when an instructor approves it (BR-12).
+
+    The notes are copies, so the sources stay right when a grader edits a comment later.
+    """
+
+    group_id: UUID
+    created_by: UUID
+    created_at: datetime
+    notes: list[Note]
+    sentences: list[Sentence]
+    state: DraftState = DraftState.WAITING
+    id: UUID = field(default_factory=uuid4)

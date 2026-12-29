@@ -13,6 +13,10 @@ class NotAllowedError(GradingError):
     """The person can see the course, but their role does not allow this action."""
 
 
+class AiUnavailableError(GradingError):
+    """The AI service gave no usable answer. Everything else must keep working."""
+
+
 class RuleError(GradingError):
     """The request breaks a rule. Each problem is a sentence the person can act on."""
 

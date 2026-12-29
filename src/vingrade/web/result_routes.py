@@ -8,13 +8,13 @@ from uuid import UUID
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, Response
 
-from vingrade.grading import marking, results
-from vingrade.grading.errors import RuleError
+from vingrade.grading import feedback, marking, results
+from vingrade.grading.errors import AiUnavailableError, RuleError
 from vingrade.grading.models import User
 from vingrade.grading.ports import UnitOfWork
 from vingrade.grading.results import ConfirmationNeededError, FinaliseInput
 from vingrade.grading.rubrics import parse_points
-from vingrade.web.deps import CurrentUser, Fields, Now, Uow, as_uuid, go, page
+from vingrade.web.deps import Ai, CurrentUser, Fields, Now, Uow, as_uuid, go, page
 
 router = APIRouter()
 
@@ -52,6 +52,7 @@ def show_group(
     }
     if view.summary is not None:
         values["result"] = uow.results.result(group_id)
+        values["draft"] = feedback.view_draft(uow, view, view.summary)
         values["seen"] = results.version_of(view.summary)
         values["missing"] = results.missing_graders(uow, view.access.session.id, view.summary)
     return page(request, "group.html", status, **(values | more))
@@ -90,3 +91,24 @@ def reopen(
 ) -> Response:
     results.reopen(uow, user, group_id, reason, now)
     return go(f"/groups/{group_id}")
+
+
+@router.post("/groups/{group_id}/draft")
+def request_draft(
+    request: Request, group_id: UUID, uow: Uow, user: CurrentUser, now: Now, assistant: Ai
+) -> Response:
+    try:
+        feedback.request_draft(uow, assistant, user, group_id, now)
+    except AiUnavailableError:
+        problems = ["No draft could be made, because the AI service is not available."]
+        problems.append("You can still write the final comment yourself.")
+        return show_group(request, uow, user, group_id, 503, problems=problems)
+    return go(f"/groups/{group_id}#draft")
+
+
+@router.post("/groups/{group_id}/draft/{draft_id}/approve")
+def approve_draft(
+    group_id: UUID, draft_id: UUID, uow: Uow, user: CurrentUser, text: Annotated[str, Form()] = ""
+) -> Response:
+    feedback.approve_draft(uow, user, group_id, draft_id, text)
+    return go(f"/groups/{group_id}#result")

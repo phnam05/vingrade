@@ -12,6 +12,8 @@ from vingrade.grading.models import (
     AccountLink,
     Course,
     Criterion,
+    DraftState,
+    FeedbackDraft,
     GraderAssignment,
     GradingSession,
     Group,
@@ -355,6 +357,29 @@ class SqlResults:
             .where(t.groups.c.session_id == session_id)
         )
         return {group_id: state for group_id, state in rows}
+
+
+class SqlDrafts:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def add(self, draft: FeedbackDraft) -> None:
+        self._session.add(draft)
+
+    def waiting(self, group_id: UUID) -> FeedbackDraft | None:
+        return self._session.scalar(
+            select(FeedbackDraft)
+            .where(
+                t.feedback_drafts.c.group_id == group_id,
+                t.feedback_drafts.c.state == DraftState.WAITING,
+            )
+            .execution_options(populate_existing=True)
+        )
+
+    def delete(self, draft: FeedbackDraft) -> None:
+        """At once, because the database allows only one waiting draft at a time."""
+        self._session.delete(draft)
+        self._session.flush()
 
 
 class SqlHistory:

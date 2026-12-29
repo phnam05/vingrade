@@ -94,3 +94,7 @@ h3 { font-size: 15px; margin: 16px 0 6px; }
 form:has([name=basis][value=average]:checked) .own { display: none; }
 .comment { white-space: pre-line; }
 .own .points { width: 130px; }
+h4 { font-size: 13px; margin: 8px 0 4px; color: var(--muted); }
+.sentence { margin-bottom: 6px; }
+.sentence summary { cursor: pointer; }
+.sentence ul, .sentence p { margin: 4px 0 8px; color: var(--muted); }

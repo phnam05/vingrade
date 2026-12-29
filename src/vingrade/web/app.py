@@ -11,8 +11,11 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
 from vingrade.data.database import make_engine, make_sessions
+from vingrade.data.gemini import GeminiAssistant
 from vingrade.data.passwords import Argon2Hasher
+from vingrade.data.stand_ins import NoAssistant, PracticeAssistant
 from vingrade.grading.errors import NotAllowedError, NotFoundError, RuleError
+from vingrade.grading.ports import Assistant
 from vingrade.web import (
     account_routes,
     course_routes,
@@ -83,6 +86,12 @@ def show_http_error(request: Request, error: Exception) -> Response:
     return problem(request, status, "Problem", ["Please try again."])
 
 
+def make_assistant(settings: Settings) -> Assistant:
+    if settings.gemini_key:
+        return GeminiAssistant(settings.gemini_key, settings.gemini_model)
+    return PracticeAssistant() if settings.practice_ai else NoAssistant()
+
+
 def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="VinGrade", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
@@ -90,6 +99,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.sessions = make_sessions(app.state.engine)
     app.state.hasher = Argon2Hasher()
     app.state.clock = utc_now
+    app.state.assistant = make_assistant(settings)
 
     app.middleware("http")(protect)
     app.add_exception_handler(NotSignedInError, show_not_signed_in)

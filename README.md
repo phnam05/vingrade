@@ -67,6 +67,9 @@ Someone lost their password and has no instructor to ask? `uv run vingrade reset
 | `DATABASE_URL` | Address of a PostgreSQL database. Without it, the private one is used |
 | `VINGRADE_PUBLIC_URL` | Address people use, for links that are copied |
 | `VINGRADE_SECURE_COOKIES` | `0` allows signing in without HTTPS. For local use only |
+| `GEMINI_API_KEY` | Key for the AI features. Without it, everything else works. **Never put it in a file in this repository** |
+| `GEMINI_MODEL` | Another Gemini model than `gemini-3.8-flash` |
+| `VINGRADE_PRACTICE_AI` | `1` shows pretend AI texts that are clearly marked, to try the pages without a key. Nothing is sent |
 
 ## Checking your code
 

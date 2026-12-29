@@ -93,6 +93,30 @@
   </form>
 </section>
 {% elif access.is_instructor and view.summary and view.summary.marks %}
+{% macro sentences(title, found) %}{% if found %}
+  <h4>{{ title }}</h4>
+  <ul class="plain">{% for one in found %}
+    <li><details class="sentence"><summary>{{ one.text }}{% if not one.sources %} <span class="badge warn">no source</span>{% endif %}</summary>
+      {% if one.sources %}<ul>{% for place in one.sources %}<li>{{ draft.draft.notes[place].text }}</li>{% endfor %}</ul>
+      {% else %}<p>This sentence does not point to any note. Check it, or leave it out.</p>{% endif %}</details></li>{% endfor %}
+  </ul>{% endif %}{% endmacro %}
+<section class="card" id="draft">
+  <h2>Feedback draft by AI</h2>
+  {% if draft %}
+  <p>Select a sentence to see the graders’ notes behind it. A note can still be misunderstood, so read before you approve.</p>
+  {% if draft.notes_changed %}<p class="caution">The graders’ notes have changed since this draft was made.</p>{% endif %}
+  {% for part in draft.parts %}<h3>{{ part.title }}</h3>{{ sentences("Strengths", part.strengths) }}{{ sentences("To improve", part.improvements) }}{% endfor %}
+  <form method="post" action="/groups/{{ group.id }}/draft/{{ draft.draft.id }}/approve">
+    <label>Edit the text <textarea name="text" rows="10" maxlength="10000">
+{{ draft.text }}</textarea></label>
+    <button class="btn primary">Approve as final comment</button>
+  </form>
+  {% endif %}
+  <form method="post" action="/groups/{{ group.id }}/draft">
+    <button class="btn">{{ "Make a new draft" if draft else "Draft feedback from the graders’ notes" }}</button>
+    <p class="muted">Sends the criteria and the graders’ comments to Google’s Gemini. VinGrade adds no marks or names, but a comment can contain one. Use invented data only. The AI never gives a mark.</p>
+  </form>
+</section>
 <section class="card" id="result">
   <h2>Finalise</h2>
   {% if missing %}<p class="caution">Not submitted yet: {{ missing|map(attribute="name")|join(", ") }}.</p>{% endif %}
