@@ -22,6 +22,7 @@ Each feature has a first version on its own branch and a pull request. The owner
 | [12 Check courses, graders and time limits (US-02)](12-course-setup.md) | Long | Thu Jan 7 | Kiên |
 | [13 Check the rubric and its lock (US-03)](13-rubric.md) | Long | Fri Jan 8 | Kiên |
 | [14 Check group import and corrections (US-04, US-05)](14-groups.md) | Long | Fri Jan 8 | Duy Anh |
+| [15 Check marking and independent grading (US-06, 07, 08, 11, 17)](15-marking.md) | Huy | Fri Jan 8 | Kiên |
 
 ## What counts as finished
 

@@ -267,3 +267,16 @@ Copy this for each entry:
 | What was wrong | M1 does not say what happens to students whom Canvas lists without a group. As an error, they would stop the import of an unchanged Canvas file. The column names of the Canvas export come from the agent's knowledge and have not been compared with a real file. Found by the teammate: TO DO (Long) |
 | How the instructions were refined | Students without a group are now shown in the preview and not imported. Comparing with a real export is a step in task 14 |
 | Commit or pull request | [Pull request 13](https://github.com/phnam05/vingrade/pull/13) |
+
+## 2026-12-29: marking, independent grading, history and timer (US-06, 07, 08, 11, 17)
+
+| Field | Record |
+|---|---|
+| Person | Nam (first version), Huy (check and corrections) |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | US-06 to US-08, US-11, US-17, BR-1 to BR-4, NFR-4 and NFR-5, and the marking page of the prototype as an example |
+| What was generated | The marking page with autosave and timer, one function that decides who sees marks, exact averages, a history that the database protects, and 47 tests, of which 7 run in a real browser |
+| How it was checked | The agent ran all checks. A browser test stayed without a connection for 60 seconds while typing, and nothing was lost. The agent broke ten rules on purpose, and a test noticed each one. The permission reviewer read all features up to here. The agent also marked a group as two graders in a real browser. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Huy) |
+| What was wrong | A test showed that saving without a change added a false history entry, because 1 and 1.00 were compared as text. The permission reviewer found three problems that all tests had missed: on a shared computer, an open page of one grader could be saved under the name of the next one; two removals at the same moment could leave a grader in the course; and an error message named a grader who only had a private draft. One of the deliberate mistakes changed only a comment in the code, so the agent repeated it properly. Found by the teammate: TO DO (Huy) |
+| How the instructions were refined | Points are now written in one way in the history. Each page says whose mark it is, and the server refuses it for anyone else. All problems have a test |
+| Commit or pull request | PRLINK |

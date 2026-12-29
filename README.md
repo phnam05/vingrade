@@ -80,4 +80,11 @@ uv run pytest --cov=vingrade --cov-fail-under=80
 uv run coverage report --include="*/grading/*" --fail-under=100
 ```
 
+The tests in `tests/browser` open a real browser, for what the other tests cannot show: autosave, a lost connection (one test really waits 60 seconds), the timer and the keyboard. Run them before a release, and after changing the marking page:
+
+```bash
+uv run playwright install chromium
+uv run pytest -m browser
+```
+
 To correct the formatting automatically, run `uv run ruff format .`
