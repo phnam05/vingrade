@@ -8,7 +8,7 @@ import re
 
 import pytest
 
-from conftest import PASSWORD, Setup
+from conftest import PASSWORD, InBackground, Setup
 from vingrade.grading import accounts
 from vingrade.grading.courses import format_limit, parse_limit
 from vingrade.grading.errors import RuleError
@@ -248,3 +248,22 @@ def test_a_grader_of_the_course_cannot_open_a_session_they_do_not_mark_in(setup:
 
     assert setup.as_("duc").get(f"/sessions/{second.id}").status_code == 404
     assert setup.as_("lan").get(f"/sessions/{second.id}").status_code == 200
+
+
+def test_changes_to_the_people_of_a_course_wait_for_each_other(setup: Setup) -> None:
+    """Duc is removed from two sessions at once. The last removal must end the membership."""
+    second = setup.world.session(setup.course, setup.duc, name="Second round")
+    with setup.world.uow() as uow:
+        uow.courses.lock_course(setup.course.id)
+        removals = [
+            InBackground(
+                lambda session=session, mai=setup.as_("mai"): mai.post(  # type: ignore[misc]
+                    f"/sessions/{session.id}/graders/{setup.duc.id}/remove"
+                )
+            )
+            for session in (setup.session, second)
+        ]
+        assert all(removal.is_waiting() for removal in removals)
+
+    assert [removal.result().status_code for removal in removals] == [303, 303]
+    assert setup.as_("duc").get(f"/courses/{setup.course.id}").status_code == 404

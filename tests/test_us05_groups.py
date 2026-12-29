@@ -70,7 +70,11 @@ def test_protect_existing_marks(
     status, text = post(setup, f"/groups/{groups[12].id}/merge", into=groups[11].id)
 
     assert status == 400
-    assert f"Group {marked} already has marks from Duc." in text
+    if draft:  # a draft is private, so nobody is named (BR-2)
+        assert f"A grader has already started to mark Group {marked}." in text
+        assert "Duc" not in text
+    else:
+        assert f"Group {marked} already has marks from Duc." in text
     assert now(setup) == before
 
 
@@ -97,7 +101,7 @@ def test_change_the_presentation_order(setup: Setup, groups: dict[int, Group]) -
     page = setup.as_("duc").get(f"/sessions/{setup.session.id}").text
     assert page.index("Group 4") < page.index("Group 3")
     with setup.world.uow() as uow:
-        assert [g.name for g in uow.marks.graders_with_marks(mark.group_id)] == ["Duc"]
+        assert [grader.name for grader, _ in uow.marks.submitted(mark.group_id)] == ["Duc"]
 
 
 def test_add_a_late_student(setup: Setup, groups: dict[int, Group]) -> None:
