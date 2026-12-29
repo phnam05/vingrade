@@ -1,6 +1,6 @@
 # VinGrade: requirements specification
 
-Milestone 1 · Version 1.3, 29 December 2026. This Markdown file is the version to edit.
+Milestone 1 · Version 1.4, 29 December 2026. This Markdown file is the version to edit.
 
 ## 1. Purpose and scope
 
@@ -79,7 +79,7 @@ Priorities use MoSCoW: Must, Should, Could. Source shows where each requirement 
 | FR-3 | let an instructor create a course and a grading session, and add or remove graders at any time, according to BR-15 | Must | Gap | US-02 |
 | FR-4 | let an instructor create a rubric of criteria, each with levels, points and descriptions | Must | Gap | US-03 |
 | FR-5 | import groups from a CSV file, including the group file exported from Canvas, keeping the order of the file and showing all errors before anything is saved | Must | Gap | US-04 |
-| FR-6 | let an instructor move students, merge groups and change the presentation order in the app | Must | Gap | US-05 |
+| FR-6 | let an instructor add, remove and move students, merge groups and change the presentation order in the app | Must | Gap | US-05 |
 | FR-7 | let a grader choose a level and write a comment for each criterion, plus an overall comment | Must | Kept | US-06 |
 | FR-8 | save drafts automatically and accept a submission only when every criterion is scored | Must | Kept | US-06 |
 | FR-9 | hide other graders’ marks according to BR-1 | Must | Kept | US-07 |
@@ -245,7 +245,7 @@ Scenario: Reject a file with errors
 
 ### US-05 Correct groups (Must)
 
-As an instructor, I want to move students, merge groups and change the presentation order so that mistakes can be fixed during a session.
+As an instructor, I want to add, remove and move students, merge groups and change the presentation order so that mistakes can be fixed during a session.
 
 ```gherkin
 Scenario: Merge two unmarked groups
@@ -264,6 +264,23 @@ Scenario: Move a student
   Given groups 3 and 4 have no marks and Linh is in group 3
   When I move Linh to group 4
   Then Linh is listed only in group 4
+
+Scenario: Add a late student
+  Given group 3 is not finalised and An is in no group
+  When I add An to group 3
+  Then An is listed in group 3
+  And An receives the same mark as the rest of the group
+
+Scenario: Remove a student
+  Given group 3 has no marks and Linh is in group 3
+  When I remove Linh
+  Then Linh is no longer listed in any group
+
+Scenario: Keep students in a marked group
+  Given group 3 has a submitted mark and Linh is in group 3
+  When I try to remove Linh
+  Then the request is refused
+  And Linh is still listed in group 3
 
 Scenario: Change the presentation order
   Given group 4 presents straight after group 3
