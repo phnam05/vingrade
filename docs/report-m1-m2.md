@@ -10,14 +10,14 @@ The requirements come from a prototype used in two live grading sessions, with 3
 
 ## 2. What M1 delivered
 
-Everything is in [the requirements specification](requirements/requirements.md), version 1.3.
+Everything is in [the requirements specification](requirements/requirements.md), version 1.4.
 
 | Required item | What we have | Where |
 |---|---|---|
 | Personas | Two: an instructor and a grader | Section 2 |
 | Functional requirements | 25, each with a priority and a story, plus 15 rules | Sections 3 and 4 |
 | Non-functional requirements | 12, each with a way to check it | Section 5 |
-| User stories | 20 prioritised stories with 75 Gherkin scenarios | Section 6 |
+| User stories | 20 prioritised stories with 78 Gherkin scenarios | Section 6 |
 | Definition of Done | Nine conditions | Section 7 |
 
 The central rule is BR-1: a grader cannot see other marks for a group before submitting their own. It also applies to an instructor who is grading.
@@ -33,7 +33,7 @@ The central rule is BR-1: a grader cannot see other marks for a group before sub
 | Test strategy | Four levels of testing, permission tests for every role, and rules for tests written by AI | [Test strategy](design/test-strategy.md) |
 | CI pipeline | Linting, formatting, type checking and tests with at least 80% coverage, on every pull request | [Workflow](../.github/workflows/ci.yml) |
 
-The code so far is a skeleton: the app starts and answers a health check. No grading feature has been built yet.
+The code in this milestone is a skeleton: the app starts and answers a health check. First versions of the features are in open pull requests that build on it ([9](https://github.com/phnam05/vingrade/pull/9) to [20](https://github.com/phnam05/vingrade/pull/20)). They belong to M3 and later, and no teammate has reviewed them yet.
 
 **CI proof:** [first run on GitHub](https://github.com/phnam05/vingrade/actions/runs/52387002791). In [pull request 8](https://github.com/phnam05/vingrade/pull/8), a test was broken on purpose and [the pipeline failed](https://github.com/phnam05/vingrade/actions/runs/52452052088). The mistake was undone and [it passed again](https://github.com/phnam05/vingrade/actions/runs/52452157841). Nam's agent ran this.
 
@@ -54,7 +54,7 @@ We used Claude Code for the specification and the first versions of the M2 work.
 
 ## 5. Known gaps
 
-- M1 versions 1.1 to 1.3 reached `main` without a teammate's review. TO DO: say whether task 01 has now covered this.
+- M1 versions 1.1 to 1.4 reached `main` without a teammate's review. TO DO: say whether task 01 has now covered this.
 - Some early text changes went straight to `main`, without a pull request.
 - The Canvas file formats have not been checked against real exports.
 - The 90% target for AI feedback (NFR-12) was proposed by the AI agent. Nam accepted it on 29 December, with 5 test groups. TO DO: have the others agreed to it?
@@ -62,7 +62,7 @@ We used Claude Code for the specification and the first versions of the M2 work.
 
 ## 6. What comes next
 
-M3 is due on January 11: the first features built with agents, a subagent, a custom skill and evidence of checking. Sign-in comes first, because every other feature needs to know who the user is.
+M3 is due on January 11: features built with agents, a subagent, a custom skill and evidence of checking. Building the first versions already tested the design: every feature fitted into the three layers. The next step is for each teammate to check the features they own ([tasks 11 to 20](https://github.com/phnam05/vingrade/blob/release/m4-m5-prep/tasks/README.md)).
 
 ## 7. Contributions
 
