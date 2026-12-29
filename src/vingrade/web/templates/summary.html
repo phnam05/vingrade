@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Class summary{% endblock %}
+{% block crumbs %}<a href="/sessions/{{ access.session.id }}">{{ access.session.name }}</a> / <a href="/sessions/{{ access.session.id }}/results">Results</a>{% endblock %}
+{% block content %}
+{% macro points(title, found) %}
+<section class="card">
+  <h2>{{ title }}</h2>
+  {% if found %}<ul>{% for one in found %}
+    <li>{{ one.text }}<br><span class="muted">Based on {% for group in one.groups %}<a href="/groups/{{ group.id }}">{{ group.name }}</a>{{ ", " if not loop.last }}{% endfor %}</span></li>{% endfor %}
+  </ul>{% else %}<p>None were found.</p>{% endif %}
+</section>
+{% endmacro %}
+<h1>Class summary by AI</h1>
+<p>{{ view.used }} of {{ view.group_count }} groups were used: those that are finalised{% if access.is_assigned %} and that you have marked yourself{% endif %}. The AI can misunderstand, so open some of the groups to check. This page is not stored. Copy what you want to keep.</p>
+{{ points("Common strengths", view.strengths) }}
+{{ points("Common weaknesses", view.weaknesses) }}
+{% endblock %}

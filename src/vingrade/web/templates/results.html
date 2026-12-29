@@ -29,4 +29,12 @@
     <button class="btn primary">Check the file</button>
   </form>
 </section>
+<section class="card">
+  <h2>Class summary by AI</h2>
+  <p>Common strengths and weaknesses of the finalised groups, to see what to teach again. At least 5 groups are needed.</p>
+  <form method="post" action="/sessions/{{ access.session.id }}/summary">
+    <button class="btn">Summarise the class</button>
+    <p class="muted">Sends the final scores and comments to Google’s Gemini. Groups are sent as codes. VinGrade adds no names, but a comment can contain one. Use invented data only.</p>
+  </form>
+</section>
 {% endblock %}
