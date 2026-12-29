@@ -157,9 +157,9 @@ Copy this for each entry:
 |---|---|
 | Person | Nam (first version), Huy (check and corrections) |
 | Agent and model | Claude Code, Claude Opus 5.6. Huy's agent: TO DO (Huy) |
-| What was specified | Task 04 as written, with expected values left blank |
-| What was generated | `docs/design/test-strategy.md` |
-| How it was checked | The agent checked by script that US-01 to US-20 and NFR-1 to NFR-12 all appear. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Huy) |
+| What was specified | Task 04 as written, with expected values left blank. On 30 December Nam asked the agent to fill in the parts left for Huy, so that M2 is ready in time |
+| What was generated | `docs/design/test-strategy.md`. On 30 December: five risks taken from the prototype's recorded problems, and the results of the worked examples. The document says that these are the agent's, not Huy's |
+| How it was checked | The agent checked by script that US-01 to US-20 and NFR-1 to NFR-12 all appear. It worked out the examples from BR-4 and BR-5, then compared them with the scoring code: they agree. Both were made by the same AI, so this does not replace a check by hand. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Huy) |
 | What was wrong | The permission table showed a case M1 does not cover: someone who joins the panel after a group is finalised. Found by the teammate: TO DO (Huy) |
 | How the instructions were refined | Not needed yet. |
 | Commit or pull request | [Pull request 6](https://github.com/phnam05/vingrade/pull/6) |

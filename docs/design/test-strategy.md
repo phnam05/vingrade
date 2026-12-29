@@ -1,6 +1,6 @@
 # Test strategy
 
-Milestone 2 · First version, 29 December 2026, made by Nam with Claude Code. To be checked and completed by Huy (task 04).
+Milestone 2 · 30 December 2026, made by Nam with Claude Code. Huy leads testing and has not checked it yet (task 04).
 
 This document says what we test, how, and what must pass before merging. IDs refer to [the requirements](../requirements/requirements.md). Most of the tests below **do not exist yet**: each one is written together with its feature.
 
@@ -17,13 +17,13 @@ We test hardest where a mistake would do the most harm.
 | 5 | The exported file gives a student the wrong mark | The wrong mark ends up in Canvas | US-12 | Export tests with invented files |
 | 6 | AI text is used without approval, or changes a mark | Students get feedback nobody checked | BR-12 to BR-14 | Tests with a fake AI service |
 
-**Risks Huy saw while grading with the prototype** (written before using AI):
+**Five risks that come from using the prototype.** Claude Code took these from the problems recorded in [the requirements, sections 1 and 2](../requirements/requirements.md#1-purpose-and-scope). They are not a grader's own list: Huy, who graded with the prototype, can still correct them or add to them.
 
-1. TO DO (Huy)
-2. TO DO (Huy)
-3. TO DO (Huy)
-4. TO DO (Huy)
-5. TO DO (Huy)
+1. **The connection drops while someone is marking.** Presentations had to pause when this happened. We test autosave and 60 seconds without a network (NFR-5).
+2. **A changed mark leaves no trace.** The prototype overwrote the old mark. We test that the mark and its history entry are saved together (US-11, NFR-4).
+3. **The group list is wrong on the day.** It was converted by hand, and merging two groups meant redeploying the app. We test import errors and correcting groups (US-04, US-05).
+4. **The wrong person gets in.** Graders shared access codes kept in a server setting. We test accounts, expired links and every role (US-01, section 4).
+5. **Feedback sheets are wrong or late.** They needed a script. We test the content of each sheet against the final result (US-10).
 
 ## 2. Levels of testing
 
@@ -100,36 +100,38 @@ Extra cases to test:
 
 ## 5. Worked examples
 
-**Huy calculates these by hand.** The tests will use these numbers, so they must not come from an AI or from the app. The rubric maximum is 10 unless stated.
+Claude Code worked these out from BR-4 and BR-5, not from the app's output. **No person has checked them yet.** Because an AI also writes the code, a person must calculate them by hand before the tests rely on them. The rubric maximum is 10 unless stated.
 
 ### Averages and rounding (BR-4)
 
 | # | Submitted totals | Drafts | Average | Why this example |
 |---|---|---|---|---|
-| A1 | 8.5, 8, 6 | none | TO DO | The example in US-08 |
-| A2 | 8, 6 | 9 | TO DO | A draft must not count |
-| A3 | 8, 8, 7 | none | TO DO | The decimals go on forever |
-| A4 | 7.25, 7 | none | TO DO | The third decimal is exactly 5 |
-| A5 | 9 | none | TO DO | Only one mark |
-| A6 | none | 7 | TO DO: what should the page show? | Nothing to average |
+| A1 | 8.5, 8, 6 | none | 22.5 ÷ 3 = 7.5 | The example in US-08 |
+| A2 | 8, 6 | 9 | 14 ÷ 2 = 7 | A draft must not count |
+| A3 | 8, 8, 7 | none | 23 ÷ 3 = 7.666…, shown as 7.67 | The decimals go on forever |
+| A4 | 7.25, 7 | none | 14.25 ÷ 2 = 7.125, shown as 7.13 | The third decimal is exactly 5 |
+| A5 | 9 | none | 9 | Only one mark |
+| A6 | none | 7 | No average. The page says that no marks have been submitted yet, never 0 | Nothing to average |
 
 ### Total of one mark (BR-4)
 
 | # | Criterion scores | Total |
 |---|---|---|
-| T1 | 2, 1.5, 1, 2, 0.5, 1.5 | TO DO |
-| T2 | 0, 0, 0, 0, 0, 0 | TO DO |
+| T1 | 2, 1.5, 1, 2, 0.5, 1.5 | 8.5 |
+| T2 | 0, 0, 0, 0, 0, 0 | 0 |
 
 ### Caution sign (BR-5)
 
+The sign appears when the difference is more than 20% of the maximum: more than 2 out of 10, or more than 4 out of 20.
+
 | # | Submitted totals | Rubric maximum | Difference | Sign? |
 |---|---|---|---|---|
-| C1 | 8.5, 8, 6 | 10 | TO DO | TO DO |
-| C2 | 8, 6 | 10 | TO DO | TO DO |
-| C3 | 8, 5.99 | 10 | TO DO | TO DO |
-| C4 | 15, 11 | 20 | TO DO | TO DO |
-| C5 | 15, 10.5 | 20 | TO DO | TO DO |
-| C6 | 9, and a draft of 5 | 10 | TO DO | TO DO |
+| C1 | 8.5, 8, 6 | 10 | 2.5 | Yes |
+| C2 | 8, 6 | 10 | 2 | No, exactly 20% |
+| C3 | 8, 5.99 | 10 | 2.01 | Yes |
+| C4 | 15, 11 | 20 | 4 | No, exactly 20% |
+| C5 | 15, 10.5 | 20 | 4.5 | Yes |
+| C6 | 9, and a draft of 5 | 10 | None: only one submitted mark | No |
 
 ## 6. Canvas files
 

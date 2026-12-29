@@ -31,3 +31,4 @@ Rows up to 29 December were summarised by Claude Code from Nam's messages in the
 | Dec 29 | Nam | Correction | Left it unclear what happens when graders change during a session | Changing people and groups must be flexible | BR-15 and two scenarios |
 | Dec 29 | Nam | Accepted | Proposed SQLAlchemy, Alembic and Jinja2; a rounding note; keeping an AI draft with a warning when notes change; a printable feedback page before PDF | Agreed to all | M1 version 1.3 and the architecture |
 | Dec 29 | Nam | Decision | | Keep a record of what people decided and corrected | This file |
+| Dec 30 | Nam | Decision | Left Huy's risks and the hand calculations empty, because a person should do them | Fill them in now, together with the gaps in the report, so that M1 and M2 are ready to submit | Test strategy and report completed, and marked as not yet checked by a teammate |
