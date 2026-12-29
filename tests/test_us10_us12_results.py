@@ -9,8 +9,8 @@ import pytest
 from fastapi.testclient import TestClient
 from httpx2 import Response
 
-from conftest import Setup
-from vingrade.grading.canvas_export import name_key
+from conftest import InBackground, Setup
+from vingrade.grading.canvas_export import same_name
 from vingrade.grading.models import Group, Student
 
 HEADINGS = "Student,ID,SIS User ID,SIS Login ID,Section,Talk (1234),Essay (77),Final Score\n"
@@ -305,10 +305,66 @@ def test_an_assignment_that_is_not_in_the_file(setup: Setup, group: Group) -> No
         assert canvas_file(setup, GRADEBOOK, name).status_code == 400
 
 
-def test_names_are_compared_without_accents_and_order() -> None:
-    assert name_key("Lê, Hà Thị") == name_key("Ha Thi LE")
-    assert name_key("Đỗ An") == name_key("an do")
-    assert name_key("Ha Le") != name_key("Ha Li")
+@pytest.mark.parametrize(
+    ("one", "other", "same"),
+    [
+        ("Lê, Hà Thị", "Ha Thi LE", True),
+        ("Đỗ An", "an do", True),
+        ("Lê Hà", "Hà Lê", True),
+        ("Ha Le", "Ha Li", False),
+        ("Lê Hà", "Lê Hạ", False),  # different accents are different names
+    ],
+)
+def test_comparing_names(one: str, other: str, same: bool) -> None:
+    assert same_name(one, other) is same
+    assert same_name(other, one) is same
+
+
+def test_another_accent_is_another_person(setup: Setup) -> None:
+    setup.world.rubric(setup.session, 5)
+    group = add_group(setup, 1, "Lê Hạ")
+    setup.world.mark(group, setup.duc, "4")
+    finalise(setup, group)
+
+    assert rows(canvas_file(setup, HEADINGS + "Lê Hà,1,,,,,,\n"))[1][-1] == ""
+    assert rows(canvas_file(setup, HEADINGS + "Le Ha,1,,,,,,\n"))[1][-1] == "4"
+
+
+def test_one_student_cannot_fill_two_rows(setup: Setup) -> None:
+    setup.world.rubric(setup.session, 5)
+    group = add_group(setup, 1, Student("An Nguyen", 1, school_id="S1"))
+    setup.world.mark(group, setup.duc, "4")
+    finalise(setup, group)
+    text = HEADINGS + '"Nguyen, An Binh",11,S1,,,,,\n"Nguyen, An",12,,,,,,\n'
+
+    page = upload(setup.as_("mai"), setup, text).text
+
+    assert "0 of 2 students in the file get a mark." in page
+    assert "Nguyen, An Binh; Nguyen, An</p>" in page
+
+
+def test_matches_by_name_only_are_shown(setup: Setup, group: Group) -> None:
+    page = upload(setup.as_("mai"), setup, GRADEBOOK).text
+
+    assert re.search(r"Matched by name only.*</b> Lê, Hà Thị = Hà Thị Lê, Group 7</p>", page)
+
+
+def test_a_download_waits_for_a_change(setup: Setup, group: Group) -> None:
+    """Otherwise it could combine old marks with a new result."""
+    with setup.world.uow() as uow:
+        uow.courses.lock_session(setup.session.id, shared=True)  # as saving and finalising do
+        download = InBackground(
+            lambda: setup.as_("mai").get(f"/sessions/{setup.session.id}/results.csv").status_code
+        )
+        assert download.is_waiting()
+        uow.commit()
+    assert download.result() == 200
+
+
+def test_a_name_cannot_be_split_into_two_cells(setup: Setup) -> None:
+    add_group(setup, 1, "Linh;=1+1")
+    answer = setup.as_("mai").get(f"/sessions/{setup.session.id}/results.csv")
+    assert '"Linh;=1+1"' in answer.text
 
 
 # --- Permissions ---

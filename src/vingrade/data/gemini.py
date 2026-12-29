@@ -7,6 +7,7 @@ import json
 import logging
 import urllib.request
 from collections.abc import Callable, Sequence
+from http.client import HTTPException
 from typing import Any
 from uuid import UUID
 
@@ -99,7 +100,7 @@ class GeminiAssistant:
         )
         try:
             return json.loads(text_of(json.loads(self._send(request))))
-        except (OSError, ValueError, LookupError, TypeError) as error:
+        except (OSError, HTTPException, ValueError, LookupError, TypeError) as error:
             # The kind of problem only: never the key, the notes or the answer.
             log.warning("Gemini gave no usable answer: %s", type(error).__name__)
             raise AiUnavailableError("The AI service gave no usable answer.") from error

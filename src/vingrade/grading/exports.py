@@ -10,7 +10,7 @@ from uuid import UUID
 from vingrade.grading.access import SessionAccess, group_access, session_access
 from vingrade.grading.errors import RuleError
 from vingrade.grading.marking import summarise
-from vingrade.grading.models import Criterion, Group, ResultState, User
+from vingrade.grading.models import Criterion, Group, User
 from vingrade.grading.ports import UnitOfWork
 from vingrade.grading.results import final_mark
 from vingrade.grading.rubrics import format_points
@@ -51,6 +51,8 @@ class SessionResults:
 def session_results(uow: UnitOfWork, user: User, session_id: UUID) -> SessionResults:
     access = session_access(uow, user, session_id)
     access.require_instructor()
+    # Marks and results must be from the same moment, so nothing may change in between.
+    uow.courses.lock_session(session_id)
     criteria = uow.rubrics.criteria(session_id)
     maximum = sum((criterion.max_points for criterion in criteria), Decimal(0))
     marks = uow.marks.submitted_in_session(session_id)
@@ -73,12 +75,11 @@ def session_results(uow: UnitOfWork, user: User, session_id: UUID) -> SessionRes
 
 
 def group_sheet(uow: UnitOfWork, user: User, group_id: UUID) -> Sheet:
-    access, group = group_access(uow, user, group_id)
-    access.require_instructor()
-    result = uow.results.result(group_id)
-    if result is None or result.state is not ResultState.FINALISED:
+    _, group = group_access(uow, user, group_id)
+    sheet = session_results(uow, user, group.session_id).sheets.get(group_id)
+    if sheet is None:
         raise RuleError("This group has no feedback sheet yet, because it is not finalised.")
-    return session_results(uow, user, group.session_id).sheets[group_id]
+    return sheet
 
 
 def safe_cell(text: str) -> str:
@@ -86,9 +87,11 @@ def safe_cell(text: str) -> str:
     return f"'{text}" if text.startswith(("=", "+", "-", "@")) else text
 
 
-def to_csv(rows: Iterable[Sequence[str]], separator: str = ",") -> str:
+def to_csv(rows: Iterable[Sequence[str]], separator: str = ",", quote_all: bool = False) -> str:
     file = io.StringIO(newline="")
-    csv.writer(file, delimiter=separator).writerows(rows)
+    csv.writer(
+        file, delimiter=separator, quoting=csv.QUOTE_ALL if quote_all else csv.QUOTE_MINIMAL
+    ).writerows(rows)
     return file.getvalue()
 
 
@@ -102,4 +105,5 @@ def results_csv(results: SessionResults) -> str:
             [safe_cell(group.name), safe_cell(one.name), safe_cell(one.school_id or ""), mark]
             for one in group.students
         ]
-    return to_csv(rows)
+    # In quotes, so that an Excel that separates by ";" cannot split a name into two cells.
+    return to_csv(rows, quote_all=True)

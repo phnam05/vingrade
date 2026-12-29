@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Grader comparison{% endblock %}
+{% block crumbs %}<a href="/courses/{{ access.course.id }}">{{ access.course.name }}</a> / <a href="/sessions/{{ access.session.id }}">{{ access.session.name }}</a>{% endblock %}
+{% block content %}
+<h1>Grader comparison</h1>
+<p>This is a guide, not a verdict. Someone can be stricter for good reasons, and it never changes a mark.</p>
+{% if view.graders|length > 2 %}
+<form method="get" class="row card">
+  {% for grader in view.graders %}<label class="choice"><input type="checkbox" name="grader" value="{{ grader.id }}" {{ "checked" if grader.id in view.chosen }}>{{ grader.name }}</label>{% endfor %}
+  <button class="btn">Compare these graders</button>
+</form>
+{% endif %}
+{% if view.patterns %}
+<p>Based on the {{ view.group_count }} groups that all of these graders have marked.</p>
+<section class="card">
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Grader</th><th scope="col" class="num">Average</th><th scope="col" class="num">From the panel average</th><th scope="col" class="num">Lowest</th><th scope="col" class="num">Highest</th><th scope="col" class="num">Spread</th></tr></thead>
+    <tbody>{% for one in view.patterns %}
+      <tr><td>{{ one.grader.name }}</td><td class="num">{{ one.average|rounded }}</td><td class="num">{{ one.from_panel|signed }}</td><td class="num">{{ one.lowest|points }}</td><td class="num">{{ one.highest|points }}</td><td class="num">{{ one.spread|rounded }}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  <p class="muted">Spread is the standard deviation: about how far the totals usually are from this grader’s average.</p>
+</section>
+<section class="card">
+  <h2>Number of groups by total</h2>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Grader</th>{% for low, high in view.bands %}<th scope="col" class="num">{{ low|rounded }} to {% if not loop.last %}less than {% endif %}{{ high|rounded }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for one in view.patterns %}<tr><td>{{ one.grader.name }}</td>{% for count in one.distribution %}<td class="num">{{ count }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% elif view.chosen|length < 2 %}
+<p class="caution">At least 2 graders with submitted marks are needed.</p>
+{% else %}
+<p class="caution">At least {{ minimum }} groups marked by every compared grader are needed. There {{ "is" if view.group_count == 1 else "are" }} {{ view.group_count }}.</p>
+{% endif %}
+{% endblock %}

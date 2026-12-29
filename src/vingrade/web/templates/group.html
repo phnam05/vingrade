@@ -11,6 +11,7 @@
 </nav>
 <h1>{{ group.name }}{% if mark %} <span class="badge {{ 'ok' if mark.state == 'submitted' else 'warn' }}" id="state">{{ mark.state }}</span>{% endif %}{% if finalised %} <span class="badge final">finalised</span>{% endif %}</h1>
 <p class="muted">{{ group.students|map(attribute="name")|join(" · ") }}</p>
+{% if access.is_instructor %}<p><a href="/groups/{{ group.id }}/history">Change history</a></p>{% endif %}
 
 {% if access.is_assigned %}
 {% if not view.criteria %}<p>There is no rubric yet.</p>{% else %}
@@ -50,6 +51,7 @@
 {% else %}
 <section class="card">
   <h2>Submitted marks</h2>
+  {% if difference %}<p class="caution" id="caution">⚠ The totals differ by {{ difference|points }} points.</p>{% endif %}
   {% if view.summary.marks %}
   <div class="scroll"><table>
     <thead><tr><th>Grader</th>{% for criterion in view.criteria %}<th class="num">{{ criterion.name }} / {{ criterion.max_points|points }}</th>{% endfor %}<th class="num">Total</th></tr></thead>
@@ -140,6 +142,7 @@
 {{ typed.get("comment", result.final_comment if result else "") }}</textarea></label>
     {% if confirm %}
     <input type="hidden" name="confirmed" value="yes">
+    <input type="hidden" name="asked" value="{{ missing|map(attribute="id")|join(" ") }}">
     <button class="btn primary">Finalise without them</button> <a class="btn" href="/groups/{{ group.id }}">Cancel</a>
     {% else %}
     <button class="btn primary">Finalise</button>

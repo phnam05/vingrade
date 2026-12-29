@@ -6,6 +6,7 @@
 <h1>Marks for Canvas</h1>
 <p>{{ plan.filled }} of {{ plan.marks|length }} students in the file get a mark.</p>
 {{ people("Not matched with a student in VinGrade, so their mark stays blank:", plan.unmatched) }}
+{{ people("Matched by name only, because there is no ID to compare. Check that these are the same people:", plan.by_name) }}
 {{ people("In a group that is not finalised, so their mark stays blank:", plan.not_ready) }}
 {{ people("Have a final mark in VinGrade but are not in this file:", plan.missing) }}
 <form method="post" action="/sessions/{{ access.session.id }}/canvas/file" class="card">

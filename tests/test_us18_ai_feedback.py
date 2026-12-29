@@ -5,6 +5,7 @@ import json
 import logging
 import urllib.request
 from collections.abc import Callable, Sequence
+from http.client import IncompleteRead
 from uuid import uuid4
 
 import pytest
@@ -413,6 +414,7 @@ def test_gemini_request_and_answer() -> None:
     [
         TimeoutError("too slow"),
         OSError("no connection"),
+        IncompleteRead(b"half an ans"),
         b"<html>an error page</html>",
         {"error": "quota"},
         {"status": "incomplete", "steps": []},

@@ -26,6 +26,7 @@ Each feature has a first version on its own branch and a pull request. The owner
 | [16 Check finalising and reopening (US-09)](16-finalise.md) | Duy Anh | Sat Jan 9 | Huy |
 | [17 Check feedback sheets and exports (US-10, US-12)](17-results.md) | Duy Anh | Sat Jan 9 | Long |
 | [18 Check AI feedback drafts (US-18)](18-ai-feedback.md) | Nam | Sun Jan 10 | Huy |
+| [19 Check caution signs, history, progress and comparison (US-13 to US-16)](19-insight.md) | Huy | Sun Jan 10 | Kiên |
 
 ## What counts as finished
 

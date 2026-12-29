@@ -8,12 +8,13 @@ from uuid import UUID
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, Response
 
-from vingrade.grading import feedback, marking, results
+from vingrade.grading import feedback, insight, marking, results
 from vingrade.grading.errors import AiUnavailableError, RuleError
 from vingrade.grading.models import User
 from vingrade.grading.ports import UnitOfWork
 from vingrade.grading.results import ConfirmationNeededError, FinaliseInput
 from vingrade.grading.rubrics import parse_points
+from vingrade.grading.scoring import disagreement, mark_total
 from vingrade.web.deps import Ai, CurrentUser, Fields, Now, Uow, as_uuid, go, page
 
 router = APIRouter()
@@ -32,6 +33,8 @@ def read_final(fields: Iterable[tuple[str, str]]) -> FinaliseInput:
             given.seen = value
         elif name == "confirmed":
             given.confirmed = value == "yes"
+        elif name == "asked":
+            given.asked_about = {one for text in value.split() if (one := as_uuid(text))}
         elif name == "basis" and value == "own":
             given.own_scores = own
         elif name.startswith("final-") and (points := parse_points(value)) is not None:
@@ -52,6 +55,9 @@ def show_group(
     }
     if view.summary is not None:
         values["result"] = uow.results.result(group_id)
+        totals = [mark_total(mark) for _, mark in view.summary.marks]
+        maximum = insight.rubric_maximum(uow, view.access.session.id)
+        values["difference"] = disagreement(totals, maximum)
         values["draft"] = feedback.view_draft(uow, view, view.summary)
         values["seen"] = results.version_of(view.summary)
         values["missing"] = results.missing_graders(uow, view.access.session.id, view.summary)

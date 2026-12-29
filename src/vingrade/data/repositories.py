@@ -315,6 +315,15 @@ class SqlMarks:
         )
         return {group_id: count for group_id, count in rows}
 
+    def counts_by_grader(self, session_id: UUID) -> dict[UUID, int]:
+        rows = self._session.execute(
+            select(t.marks.c.user_id, func.count())
+            .join(t.groups, t.groups.c.id == t.marks.c.group_id)
+            .where(t.groups.c.session_id == session_id, t.marks.c.state == MarkState.SUBMITTED)
+            .group_by(t.marks.c.user_id)
+        )
+        return {user_id: count for user_id, count in rows}
+
     def own_states(self, session_id: UUID, user_id: UUID) -> dict[UUID, MarkState]:
         rows = self._session.execute(
             select(t.marks.c.group_id, t.marks.c.state)

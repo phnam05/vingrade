@@ -319,3 +319,16 @@ Copy this for each entry:
 | What was wrong | Google recommends a newer interface than the one the agent knew. By default it stores every request at Google. Two of the deliberate mistakes were not noticed: one was harmless, because the page hides the draft as well; the other showed that no test checked whether a database connection stays busy while the AI is writing |
 | How the instructions were refined | The agent read the documentation before writing the adapter and switched the storing off, with a test for it. The missing test was added |
 | Commit or pull request | [Pull request 17](https://github.com/phnam05/vingrade/pull/17) |
+
+## 2026-12-29: caution signs, history, progress and grader comparison (US-13 to US-16)
+
+| Field | Record |
+|---|---|
+| Person | Nam (first version), Huy (check and corrections) |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | US-13 to US-16, BR-1, BR-5 and BR-11 |
+| What was generated | Four pages and signs that only read data, and 22 tests. Also corrections to finalising, exports and AI drafts after a permission review |
+| How it was checked | The agent ran all checks and looked at the pages in a real browser. It broke seven rules on purpose; six were noticed at once. The permission reviewer then read everything since marking and reported seven findings. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Huy) |
+| What was wrong | A test showed that the history was seven hours wrong: the database gives times in the time zone of its computer, but the page called them UTC. A server in UTC would have hidden this. The reviewer found that all tests had missed these: the file for Canvas could give a mark to the wrong student when names are almost the same or one student fits two rows; a download during finalising could contain an old mark; a confirmation to finalise also covered graders added later; a broken connection to the AI service gave an error page; and a name with a semicolon could become a formula. Found by the teammate: TO DO (Huy) |
+| How the instructions were refined | Times are converted before they are shown. All five problems are corrected, each with a test that was seen to fail without the correction. One finding needs a decision by the team: an instructor who also marks can see a final mark, reopen the group and then mark it, because M1 section 3 and BR-1 say different things |
+| Commit or pull request | [Pull request 18](https://github.com/phnam05/vingrade/pull/18) |

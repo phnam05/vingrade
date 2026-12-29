@@ -32,3 +32,14 @@ def round_half_up(value: Fraction | Decimal) -> Decimal:
     """Two decimals, and exactly half goes up. Python's own round() would go to the even digit."""
     hundredths = floor(Fraction(value) * 100 + Fraction(1, 2))
     return Decimal(hundredths) / 100
+
+
+def disagreement(totals: Sequence[Decimal], maximum: Decimal) -> Decimal | None:
+    """The difference between the highest and lowest total, if it is large enough to point out.
+
+    More than 20% of the rubric maximum, so exactly 20% is not pointed out (BR-5).
+    """
+    if len(totals) < 2:
+        return None
+    difference = max(totals) - min(totals)
+    return difference if difference * 5 > maximum else None

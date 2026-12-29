@@ -6,7 +6,9 @@
 <p>
   <a class="btn" href="/sessions/{{ access.session.id }}/rubric">Rubric</a>
   {% if access.is_instructor %}<a class="btn" href="/sessions/{{ access.session.id }}/groups">Groups</a>
-  <a class="btn" href="/sessions/{{ access.session.id }}/results">Results and export</a>{% endif %}
+  <a class="btn" href="/sessions/{{ access.session.id }}/results">Results and export</a>
+  <a class="btn" href="/sessions/{{ access.session.id }}/progress">Progress</a>
+  <a class="btn" href="/sessions/{{ access.session.id }}/comparison">Compare graders</a>{% endif %}
 </p>
 {% if groups %}
 <section class="card">
@@ -19,7 +21,7 @@
         <td><a href="/groups/{{ group.id }}">{{ group.name }}</a></td>
         <td>{{ group.students|map(attribute="name")|join(", ") }}</td>
         {% if access.is_assigned %}<td>{% set state = own.get(group.id) %}{% if state == "submitted" %}<span class="badge ok">submitted</span>{% elif state == "draft" %}<span class="badge warn">draft</span>{% else %}<span class="badge">not started</span>{% endif %}</td>{% endif %}
-        <td>{{ counts.get(group.id, 0) }}</td>
+        <td>{{ counts.get(group.id, 0) }}{% if group.id in cautions %} <span class="badge warn">⚠ differ by {{ cautions[group.id]|points }}</span>{% endif %}</td>
         <td>{% if states.get(group.id) == "finalised" %}<span class="badge final">finalised</span>{% else %}<span class="badge">grading</span>{% endif %}</td>
       </tr>
     {% endfor %}</tbody>

@@ -43,6 +43,7 @@ class FinaliseInput:
     own_scores: dict[UUID, Decimal] | None = None
     reason: str = ""
     confirmed: bool = False
+    asked_about: set[UUID] | None = None  # the missing graders that the warning named
     seen: str | None = None  # the marks that were on the instructor's page
 
 
@@ -194,7 +195,10 @@ def finalise(
             changed = given.own_scores
     replace_scores(result, changed)
     missing = missing_graders(uow, access.session.id, summary)
-    if missing and not given.confirmed:
+    is_new = given.asked_about is not None and any(
+        grader.id not in given.asked_about for grader in missing
+    )
+    if missing and (is_new or not given.confirmed):
         raise ConfirmationNeededError([grader.name for grader in missing])
 
     result.state = ResultState.FINALISED

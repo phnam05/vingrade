@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from fractions import Fraction
 from pathlib import Path
 from typing import Annotated
 from uuid import UUID
@@ -26,6 +27,17 @@ templates.env.filters["limit"] = format_limit
 templates.env.filters["points"] = format_points
 templates.env.filters["total"] = mark_total
 templates.env.filters["rounded"] = lambda value: format_points(round_half_up(value))
+
+
+def signed(value: Fraction) -> str:
+    """With a plus or minus. The size is rounded, so that +0.125 and -0.125 look alike."""
+    size = round_half_up(abs(value))
+    return f"{'' if not size else '+' if value > 0 else '−'}{format_points(size)}"
+
+
+templates.env.filters["signed"] = signed
+# The database gives times in the time zone of its own computer.
+templates.env.filters["utc"] = lambda moment: moment.astimezone(UTC)
 
 
 class NotSignedInError(Exception):

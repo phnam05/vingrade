@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}History of {{ view.group.name }}{% endblock %}
+{% block head %}<script src="/static/times.js" defer></script>{% endblock %}
+{% block crumbs %}<a href="/sessions/{{ access.session.id }}">{{ access.session.name }}</a> / <a href="/groups/{{ view.group.id }}">{{ view.group.name }}</a>{% endblock %}
+{% block content %}
+<h1>History of {{ view.group.name }}</h1>
+{% if view.marks_hidden %}<p class="caution">You also mark this group. You will see the scores after you submit your own mark.</p>{% endif %}
+{% for line in view.lines|reverse %}
+<section class="card">
+  <h2>{{ line.person }} <span class="badge">{{ line.entry.action.value }}</span></h2>
+  <p class="muted"><time datetime="{{ (line.entry.created_at|utc).isoformat() }}">{{ (line.entry.created_at|utc).strftime("%d %b %Y, %H:%M:%S") }} UTC</time></p>
+  {% if line.reason %}<p>Reason: {{ line.reason }}</p>{% endif %}
+  {% if line.changes %}
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">What</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+    <tbody>{% for one in line.changes %}<tr><td>{{ one.what }}</td><td class="comment">{{ one.old or "–" }}</td><td class="comment">{{ one.new or "–" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% else %}<p>Nothing has been submitted yet.</p>{% endfor %}
+{% endblock %}

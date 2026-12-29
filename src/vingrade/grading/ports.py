@@ -176,6 +176,10 @@ class Marks(Protocol):
         """How many marks are submitted, for each group that has any."""
         ...
 
+    def counts_by_grader(self, session_id: UUID) -> dict[UUID, int]:
+        """How many marks each person has submitted. People without any are left out."""
+        ...
+
     def own_states(self, session_id: UUID, user_id: UUID) -> dict[UUID, MarkState]:
         """The state of the user's own mark, for each group where they have one."""
         ...
