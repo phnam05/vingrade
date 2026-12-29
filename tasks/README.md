@@ -19,6 +19,7 @@ Each feature has a first version on its own branch and a pull request. The owner
 | Task | Owner (proposal) | Deadline (23:59) | Reviewer |
 |---|---|---|---|
 | [11 Check sign-in and accounts (US-01)](11-sign-in.md) | Kiên | Thu Jan 7 | Long |
+| [12 Check courses, graders and time limits (US-02)](12-course-setup.md) | Long | Thu Jan 7 | Kiên |
 
 ## What counts as finished
 
