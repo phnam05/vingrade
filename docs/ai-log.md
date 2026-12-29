@@ -344,4 +344,4 @@ Copy this for each entry:
 | How it was checked | The agent ran all checks, tried the rubric suggestion in a real browser with the practice mode, and broke six rules on purpose. A test noticed each one. **Gemini itself was never called.** Nam's own check: TO DO (Nam). |
 | What was wrong | The type checker found that the agent's change had left out the step that turns Gemini's answer into our own objects. The rubric form would have asked for another suggestion instead of saving, because it had no address of its own; the agent saw this while planning the page, and there is now a test for it |
 | How the instructions were refined | All three AI features now share one function for the request and its errors, so a new one cannot forget the time limit or the handling of a strange answer |
-| Commit or pull request | PRLINK |
+| Commit or pull request | [Pull request 19](https://github.com/phnam05/vingrade/pull/19) |
