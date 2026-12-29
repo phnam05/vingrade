@@ -262,3 +262,36 @@ class FeedbackDraft:
     sentences: list[Sentence]
     state: DraftState = DraftState.WAITING
     id: UUID = field(default_factory=uuid4)
+
+
+@dataclass
+class LevelInput:
+    """What the instructor typed or the AI suggested, before it is checked."""
+
+    points: str = ""
+    description: str = ""
+
+
+@dataclass
+class CriterionInput:
+    name: str = ""
+    max_points: str = ""
+    levels: list[LevelInput] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class CodedGroup:
+    """A finalised group as the AI sees it: a code, without any names (BR-13)."""
+
+    code: str
+    scores: list[tuple[str, str]]  # criterion and points
+    comment: str
+
+
+@dataclass(frozen=True)
+class Finding:
+    """One strength or weakness that several groups share, with the codes of these groups."""
+
+    text: str
+    kind: SentenceKind
+    codes: tuple[str, ...] = ()
