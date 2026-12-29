@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from vingrade.data.repositories import (
     SqlAccounts,
     SqlCourses,
+    SqlDrafts,
     SqlGroups,
     SqlHistory,
     SqlMarks,
@@ -30,6 +31,7 @@ class SqlUnitOfWork:
     marks: SqlMarks
     results: SqlResults
     history: SqlHistory
+    drafts: SqlDrafts
 
     def __init__(self, sessions: sessionmaker[Session]) -> None:
         self._sessions = sessions
@@ -43,6 +45,7 @@ class SqlUnitOfWork:
         self.marks = SqlMarks(self._session)
         self.results = SqlResults(self._session)
         self.history = SqlHistory(self._session)
+        self.drafts = SqlDrafts(self._session)
         return self
 
     def __exit__(

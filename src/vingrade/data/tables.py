@@ -1,19 +1,24 @@
 """Database tables, and how they map to the objects in `grading.models`."""
 
 from enum import StrEnum
+from typing import Any
+from uuid import UUID
 
 from sqlalchemy import (
     Boolean,
     Column,
     DateTime,
+    Dialect,
     Enum,
     ForeignKey,
+    Index,
     Integer,
     MetaData,
     Numeric,
     String,
     Table,
     Text,
+    TypeDecorator,
     UniqueConstraint,
     Uuid,
 )
@@ -44,6 +49,53 @@ def enum_type(kind: type[StrEnum]) -> Enum:
         length=20,
         values_callable=lambda members: [member.value for member in members],
     )
+
+
+class Notes(TypeDecorator[list[models.Note]]):
+    """A list of notes in one JSON column."""
+
+    impl = JSONB
+    cache_ok = True
+
+    def process_bind_param(self, value: list[models.Note] | None, dialect: Dialect) -> Any:
+        return [
+            {"text": one.text, "criterion": one.criterion_id and str(one.criterion_id)}
+            for one in value or []
+        ]
+
+    def process_result_value(self, value: Any, dialect: Dialect) -> list[models.Note]:
+        return [
+            models.Note(one["text"], one["criterion"] and UUID(one["criterion"])) for one in value
+        ]
+
+
+class Sentences(TypeDecorator[list[models.Sentence]]):
+    """A list of sentences in one JSON column."""
+
+    impl = JSONB
+    cache_ok = True
+
+    def process_bind_param(self, value: list[models.Sentence] | None, dialect: Dialect) -> Any:
+        return [
+            {
+                "text": one.text,
+                "kind": one.kind.value,
+                "criterion": one.criterion_id and str(one.criterion_id),
+                "sources": list(one.sources),
+            }
+            for one in value or []
+        ]
+
+    def process_result_value(self, value: Any, dialect: Dialect) -> list[models.Sentence]:
+        return [
+            models.Sentence(
+                one["text"],
+                models.SentenceKind(one["kind"]),
+                one["criterion"] and UUID(one["criterion"]),
+                tuple(one["sources"]),
+            )
+            for one in value
+        ]
 
 
 def id_column() -> Column[object]:
@@ -244,6 +296,26 @@ history = Table(
     Column("reason", Text, nullable=False),
 )
 
+feedback_drafts = Table(
+    "feedback_drafts",
+    metadata,
+    id_column(),
+    Column("group_id", Uuid, ForeignKey("groups.id", ondelete="CASCADE"), nullable=False),
+    Column("created_by", Uuid, ForeignKey("users.id"), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("state", enum_type(models.DraftState), nullable=False),
+    # Notes and sentences are always read and written together with their draft.
+    Column("notes", Notes, nullable=False),
+    Column("sentences", Sentences, nullable=False),
+)
+# At most one waiting draft for each group, guaranteed by the database.
+Index(
+    "uq_feedback_drafts_waiting",
+    feedback_drafts.c.group_id,
+    unique=True,
+    postgresql_where=feedback_drafts.c.state == models.DraftState.WAITING,
+)
+
 mapper.map_imperatively(models.User, users)
 mapper.map_imperatively(models.AccountLink, account_links)
 mapper.map_imperatively(models.SignIn, sign_ins)
@@ -291,3 +363,4 @@ mapper.map_imperatively(
         "scores": relationship(models.FinalScore, cascade="all, delete-orphan", lazy="selectin")
     },
 )
+mapper.map_imperatively(models.FeedbackDraft, feedback_drafts)
