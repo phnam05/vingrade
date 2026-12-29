@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Link for {{ link.user.name }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Link for {{ link.user.name }}</h1>
+  <p>Send this link to {{ link.user.name }} ({{ link.user.email }}). They use it to {{ "choose a password" if link.purpose == "activate" else "set a new password" }}.</p>
+  <label>Link <input readonly value="{{ address }}"></label>
+  <p class="muted">It works once, for {{ "7 days" if link.purpose == "activate" else "1 day" }}. It is shown only now, and anyone who has it can sign in as {{ link.user.name }}. Older links no longer work.</p>
+  <p><a href="{{ back }}">Back</a></p>
+</section>
+{% endblock %}

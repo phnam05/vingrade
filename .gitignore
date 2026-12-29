@@ -13,3 +13,4 @@ htmlcov/
 .vscode/
 .claude/settings.local.json
 .DS_Store
+.devdb/

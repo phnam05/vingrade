@@ -15,6 +15,9 @@ dependencies = [
     "uvicorn>=0.58.0",
 ]
 
+[project.scripts]
+vingrade = "vingrade.cli:main"
+
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
 build-backend = "uv_build"
@@ -36,9 +39,19 @@ select = ["E", "W", "F", "I", "B", "UP", "S"]
 python_version = "3.12"
 strict = true
 
+[[tool.mypy.overrides]]
+module = "pixeltable_pgserver.*"
+ignore_missing_imports = true
+follow_imports = "skip"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--strict-markers --strict-config"
+
+[tool.coverage.run]
+branch = true
+# Database steps are checked by comparing the result with the tables.
+omit = ["*/migrations/*"]
 
 [dependency-groups]
 dev = [
