@@ -10,14 +10,14 @@ The requirements come from a prototype used in two live grading sessions, with 3
 
 ## 2. What M1 delivered
 
-Everything is in [the requirements specification](requirements/requirements.md), version 1.2.
+Everything is in [the requirements specification](requirements/requirements.md), version 1.3.
 
 | Required item | What we have | Where |
 |---|---|---|
 | Personas | Two: an instructor and a grader | Section 2 |
-| Functional requirements | 25, each with a priority and a story, plus 14 rules | Sections 3 and 4 |
+| Functional requirements | 25, each with a priority and a story, plus 15 rules | Sections 3 and 4 |
 | Non-functional requirements | 12, each with a way to check it | Section 5 |
-| User stories | 20 prioritised stories with 71 Gherkin scenarios | Section 6 |
+| User stories | 20 prioritised stories with 75 Gherkin scenarios | Section 6 |
 | Definition of Done | Nine conditions | Section 7 |
 
 The central rule is BR-1: a grader cannot see other marks for a group before submitting their own. It also applies to an instructor who is grading.
@@ -41,7 +41,7 @@ The code so far is a skeleton: the app starts and answers a health check. No gra
 
 ## 4. How we checked AI output
 
-We used Claude Code for the specification and the first versions of the M2 work. [The AI log](ai-log.md) records each task: what was asked, what was made, how it was checked and what was wrong. Examples:
+We used Claude Code for the specification and the first versions of the M2 work. [The AI log](ai-log.md) records each task: what was asked, what was made, how it was checked and what was wrong. [The decision log](decision-log.md) shows what people decided, corrected and rejected. Examples:
 
 | What was wrong | How we noticed | What we changed |
 |---|---|---|
@@ -54,11 +54,11 @@ We used Claude Code for the specification and the first versions of the M2 work.
 
 ## 5. Known gaps
 
-- M1 versions 1.1 and 1.2 were merged without a teammate's review. TO DO: say whether task 01 has now covered this.
+- M1 versions 1.1 to 1.3 reached `main` without a teammate's review. TO DO: say whether task 01 has now covered this.
 - Some early text changes went straight to `main`, without a pull request.
 - The Canvas file formats have not been checked against real exports.
-- The 90% target for AI feedback (NFR-12) is a proposal. TO DO: has the team agreed to it?
-- The architecture lists open questions. TO DO: which ones are decided?
+- The 90% target for AI feedback (NFR-12) was proposed by the AI agent. Nam accepted it on 29 December, with 5 test groups. TO DO: have the others agreed to it?
+- Nam decided the questions that came up during design ([architecture, section 9](design/architecture.md#9-questions-that-came-up-while-designing)). TO DO: has Long checked them?
 
 ## 6. What comes next
 
