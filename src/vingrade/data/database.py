@@ -15,6 +15,7 @@ from vingrade.data.repositories import (
     SqlGroups,
     SqlHistory,
     SqlMarks,
+    SqlResults,
     SqlRubrics,
 )
 
@@ -27,6 +28,7 @@ class SqlUnitOfWork:
     rubrics: SqlRubrics
     groups: SqlGroups
     marks: SqlMarks
+    results: SqlResults
     history: SqlHistory
 
     def __init__(self, sessions: sessionmaker[Session]) -> None:
@@ -39,6 +41,7 @@ class SqlUnitOfWork:
         self.rubrics = SqlRubrics(self._session)
         self.groups = SqlGroups(self._session)
         self.marks = SqlMarks(self._session)
+        self.results = SqlResults(self._session)
         self.history = SqlHistory(self._session)
         return self
 
@@ -52,6 +55,9 @@ class SqlUnitOfWork:
 
     def commit(self) -> None:
         self._session.commit()
+
+    def rollback(self) -> None:
+        self._session.rollback()
 
 
 def make_engine(url: str) -> Engine:
