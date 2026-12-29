@@ -33,7 +33,7 @@ flowchart TB
 | Layer | Does | Does not |
 |---|---|---|
 | `web` | Reads the request, finds out who is signed in, calls `grading`, and shows a page or file | Decide who may see something, calculate marks, or query the database |
-| `grading` | Checks permission, applies the rules (BR-1 to BR-14), and calculates totals and averages | Know about web pages, SQL or Gemini's format |
+| `grading` | Checks permission, applies the rules (BR-1 to BR-15), and calculates totals and averages | Know about web pages, SQL or Gemini's format |
 | `data` | Loads and saves objects, and talks to Gemini | Decide who may do something |
 
 **How the layers are connected.** `grading` describes what it needs as interfaces, such as "load this group's marks". `data` provides the real versions. `grading` therefore never imports `data` or FastAPI, and its rules can be tested without a database. The start-up code in `web` connects the pieces.
@@ -68,7 +68,7 @@ classDiagram
         presentation_limit
         qa_limit
     }
-    class PanelAssignment
+    class GraderAssignment
     class Rubric
     class Criterion {
         name
@@ -94,8 +94,8 @@ classDiagram
     User "1" --> "0..*" Membership
     Course "1" --> "1..*" Membership
     Course "1" *-- "0..*" GradingSession
-    GradingSession "1" *-- "0..*" PanelAssignment
-    Membership "1" --> "0..*" PanelAssignment
+    GradingSession "1" *-- "0..*" GraderAssignment
+    Membership "1" --> "0..*" GraderAssignment
     GradingSession "1" *-- "0..1" Rubric
     Rubric "1" *-- "1..*" Criterion
     Criterion "1" *-- "1..*" Level
@@ -104,7 +104,7 @@ classDiagram
 ```
 
 - **A role belongs to a membership, not to a user** (FR-2). Someone can be an instructor in course A and a grader in course B.
-- **A panel assignment** says who marks in a session. An instructor marks only if they are on the panel. That is how the app knows when BR-1 applies to them.
+- **A grader assignment** says who marks in a session. An instructor marks only if they have one. That is how the app knows when BR-1 applies to them.
 - **Time limits** are on the session. A group can have its own limit, which replaces the session's (FR-23).
 - **Position** is the presentation order (FR-5, FR-6). The next group is the one with the next position (US-17).
 
@@ -187,7 +187,7 @@ sequenceDiagram
     participant D as data
     G->>W: Open group 7
     W->>R: view_group(user, group 7)
-    R->>D: Load the user's role, panel assignment and own mark
+    R->>D: Load the user's role, grader assignment and own mark
     D-->>R: Role, assignment, own mark
     alt No role in this course
         R-->>W: Refused
@@ -208,7 +208,7 @@ sequenceDiagram
 
 In the second case, the other marks are **never loaded**. They cannot reach the browser by accident, not even hidden in the page (NFR-1).
 
-An instructor who is on the panel follows the same path, so they are also blocked until they submit. An instructor who is not on the panel goes straight to the last case (US-08).
+An instructor who is assigned to mark follows the same path, so they are also blocked until they submit. An instructor who is not assigned goes straight to the last case (US-08).
 
 Every page that shows marks uses the same check: the change history, the grader comparison and the feedback draft too (BR-1).
 
@@ -216,7 +216,7 @@ Every page that shows marks uses the same check: the change history, the grader 
 
 All of this happens in one database transaction, which means that either everything is saved or nothing is (NFR-4):
 
-1. `grading` checks that the user is on the panel and owns the mark.
+1. `grading` checks that the user is assigned to mark and owns the mark.
 2. `data` locks the group's result, so that nobody can finalise the group at the same moment.
 3. `grading` checks that the group is not finalised and that every criterion still has a score (BR-3).
 4. `data` saves the new scores.
@@ -284,7 +284,7 @@ stateDiagram-v2
 
 | Change | Allowed when |
 |---|---|
-| Grading to Finalised | At least one mark is submitted, there is a final comment, and the instructor has submitted their own mark if they are on the panel. If someone has not submitted, the instructor is warned and must confirm (BR-9). A mark that differs from the average needs a reason (US-09) |
+| Grading to Finalised | At least one mark is submitted, there is a final comment, and the instructor has submitted their own mark if they are assigned to mark. If someone has not submitted, the instructor is warned and must confirm (BR-9). A mark that differs from the average needs a reason (US-09) |
 | Finalised to Grading | The instructor gives a reason. Graders can revise their marks again |
 
 Both changes add a history entry (FR-13).
@@ -322,14 +322,15 @@ Both changes add a history entry (FR-13).
 | 5 | The timer runs in the browser, with limits from the server | It does not need the connection, and it needs no shared clock | US-17 |
 | 6 | A refused request to another course gets "not found" | It does not reveal that the course exists | NFR-1 |
 | 7 | Sign-in uses a random session ID in a cookie that scripts cannot read, stored in the database | The app can end a sign-in at once, for example after a password reset | NFR-2 |
-| 8 | **Proposed:** SQLAlchemy for database access, Alembic for database changes, Jinja2 for pages | Common, well-documented choices for FastAPI that check types. Needs Nam's agreement | NFR-10 |
+| 8 | SQLAlchemy for database access, Alembic for database changes, Jinja2 for pages | Common, well-documented choices for FastAPI that check types. Nam agreed on 29 December | NFR-10 |
 
-## 9. Open questions
+## 9. Questions that came up while designing
 
-Long and Nam decide these. They came up while designing, and the requirements do not answer them.
+Nam decided these on 29 December, and M1 version 1.3 includes them. **Long checks them** and tells Nam about any disagreement.
 
-1. **Can an instructor avoid BR-1 by leaving the panel?** They could remove themselves, look at the marks, and join again. *Proposal:* nobody can be added to the panel after they have been able to see submitted marks of that session.
-2. **Criterion scores may not add up to the average.** If the exact averages for two criteria are 2.333… and 2.333…, the feedback sheet shows 2.33 and 2.33, but the total is 4.67. *Proposal:* calculate from exact scores, and add a short note about rounding to the sheet.
-3. **What happens to a waiting AI draft if a grader changes a comment?** *Proposal:* keep it, but tell the instructor that the notes have changed.
-4. **What kind of file is a feedback sheet?** US-10 does not say. *Proposal:* a page that prints well first, and PDF only if time allows.
-5. **Is one timer per browser enough?** Each grader starts their own, so the times can differ slightly. *Proposal:* yes, for now.
+1. **Can an instructor look at the marks and then start grading?** Yes. The app does not block it, because the instructor is trusted with the results (M1, section 8). BR-1 still applies from the moment they are assigned to mark.
+2. **Can graders change during a session?** Yes, at any time (BR-15). Removing a grader deletes the assignment, not their submitted marks. A new grader cannot mark a finalised group unless it is reopened.
+3. **What if rounded criterion scores do not add up to the final mark?** The app calculates from the exact scores and adds a short note to the feedback sheet (BR-10).
+4. **What happens to a waiting AI draft if a grader changes a comment?** The draft is kept, and the instructor is told that the notes have changed (US-18). The app compares the current comments with the copies saved in the draft.
+5. **What kind of file is a feedback sheet?** A page that prints well. PDF only if time allows.
+6. **Is one timer per browser enough?** Yes. It is a small button on the marking page, as in the prototype.
