@@ -1,4 +1,4 @@
-# Task 05: M1 and M2 milestone report
+# Task 05: check and complete the M1 and M2 report
 
 | For | Deadline | Reviewer | Milestone |
 |---|---|---|---|
@@ -8,12 +8,15 @@ Please tell Nam early if you can't do this in time, so that someone can take ove
 
 ## 1. Goal
 
-Create `docs/report-m1-m2.md`: a short summary of what we delivered, with links to the proof. The professor requires a report of up to 3 pages with each milestone. One report covers both here unless Nam tells you Canvas asks for two.
+Finish `docs/report-m1-m2.md`: a short summary of what we delivered, with links to the proof. A first version already exists, made by Nam with Claude Code so that nobody has to wait. **It has not been checked by a teammate, so expect mistakes.** It marks what is still missing with "TO DO".
+
+The professor requires a report of up to 3 pages with each milestone. One report covers both here unless Nam tells you Canvas asks for two.
 
 ## 2. Context files
 
 | File | What to read | Why |
 |---|---|---|
+| `docs/report-m1-m2.md` on branch `docs/report-m1-m2` | All of it | The first version you are completing |
 | `docs/project-guide.md` | Deadlines and marking | What the report must show |
 | `docs/requirements/requirements.md` | Sections 1 to 4 | M1 |
 | `docs/design/` | Files from tasks 02 and 04 | M2. They arrive by Jan 2 |
@@ -21,21 +24,26 @@ Create `docs/report-m1-m2.md`: a short summary of what we delivered, with links 
 
 ## 3. Instructions
 
-1. Start with the M1 part. Add M2 after tasks 02 to 04 are merged, then run `git pull` on `main`.
-2. Paste the prompt into your agent.
-3. Check every statement against the files. Delete what you can't prove.
+1. Get the first version:
+
+   ```bash
+   git fetch
+   git switch docs/report-m1-m2
+   ```
+2. Check every statement against the files. Correct or delete what you can't prove.
+3. When tasks 01 to 04 are merged, run `git merge origin/main` and replace every "TO DO" with what really happened.
+4. Paste the prompt below into your agent, and correct what is really wrong.
 
 ```text
-Read AGENTS.md, tasks/05-milestone-report.md and the context files it lists.
-Show me an outline first and wait for my approval. Then write docs/report-m1-m2.md, at most 1,200 words:
-what the system is, what M1 delivered, what M2 delivered, how we checked AI output, what was wrong and
-how we fixed it, and what comes next. Link every claim to a file or pull request in this repository.
-Use only facts from the repository. Where something is missing, write "TO DO" and do not make it up.
+Read AGENTS.md, tasks/05-milestone-report.md, docs/report-m1-m2.md and the context files the task lists.
+I am checking this report and must be able to explain it. Do not edit any file yet.
+For each claim, name the file or pull request that proves it. List claims with no proof, and planned work
+described as finished. Use only facts from the repository, and never fill in a "TO DO" with a guess.
 ```
 
 ## 4. Limits
 
-- Change only the report and the AI log.
+- Change only the report, the AI log and your row in `docs/contributions/m2.md`.
 - Do not write other people's contributions for them. Ask them to fill in their row.
 
 ## 5. Check the result
@@ -60,8 +68,10 @@ Mistakes the agent is likely to make:
 
 ## 7. Hand back
 
-- [ ] Work is on branch `docs/report-m1-m2`, in small commits
+- [ ] Your corrections are on branch `docs/report-m1-m2`, in small commits
 - [ ] You ran every check in section 5 yourself
-- [ ] You added an entry to `docs/ai-log.md`, including what the agent got wrong
-- [ ] You opened a pull request, pasted in your check results, and asked Nam to review
+- [ ] You completed the entry for this task in `docs/ai-log.md`, including what the first version got wrong
+- [ ] You wrote your row in `docs/contributions/m2.md`, saying only what you really did
+- [ ] You reviewed the pull request on GitHub: your check results in a comment, then **Approve** or **Request changes**
+- [ ] Nam has looked at your corrections
 - [ ] You told Nam it is ready, and what is unfinished or uncertain

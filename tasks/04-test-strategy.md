@@ -1,4 +1,4 @@
-# Task 04: test strategy
+# Task 04: check and complete the test strategy
 
 | For | Deadline | Reviewer | Milestone |
 |---|---|---|---|
@@ -6,23 +6,34 @@
 
 ## 1. Goal
 
-Create `docs/design/test-strategy.md`: what we test, how, and what must pass before merging. You have graded with the prototype, so you know where mistakes would really hurt.
+Finish `docs/design/test-strategy.md`: what we test, how, and what must pass before merging. You have graded with the prototype, so you know where mistakes would really hurt.
+
+A first version already exists, made by Nam with Claude Code so that nobody has to wait. **It has not been checked by a teammate, so expect mistakes.** Two parts are left empty because only you can do them: the risks you saw while grading, and the expected results of the worked examples.
 
 ## 2. Context files
 
 | File | What to read | Why |
 |---|---|---|
+| `docs/design/test-strategy.md` on branch `design/test-strategy` | All of it, after step 2 | The first version you are completing |
 | `docs/requirements/requirements.md` | All of it, especially section 3, section 5 and the scenarios | This is what we test against |
 | `AGENTS.md` | Decided technology and rules | Tools and layers |
 | `tasks/03-skeleton-and-ci.md` | Section 5 | The checks Kiên is setting up |
 
 ## 3. Instructions
 
-1. Before using AI, list the five mistakes that would do the most harm in a real grading session.
-2. Paste the prompt into your agent.
-3. Compare its risks with your list, and add what it missed.
+1. Get the first version:
 
-The document needs:
+   ```bash
+   git fetch
+   git switch design/test-strategy
+   ```
+2. **Before opening the document**, list the five mistakes that would do the most harm in a real grading session.
+3. Add your list to section 1 of the document, and compare it with the risks already there.
+4. Calculate every worked example in section 5 by hand and fill in the empty cells. Do not ask an AI for the answers: tests are built from these numbers.
+5. Compare the permission table with section 3 of the requirements, row by row.
+6. Paste the prompt below into your agent, and correct what is really wrong.
+
+The document must have:
 - the levels of testing (unit, integration, browser, manual) and what each one covers here
 - a table linking US-01 to US-20 to a test level
 - a permission test table: every action in section 3, for every role, including someone from another course
@@ -35,16 +46,16 @@ The document needs:
 - what blocks a merge
 
 ```text
-Read AGENTS.md, tasks/04-test-strategy.md and docs/requirements/requirements.md.
-Show me an outline and the biggest risks you see first, and wait for my approval.
-Then write docs/design/test-strategy.md with the content listed in section 3 of the task. Use requirement
-IDs throughout. Do not invent requirements. Leave the expected values in the worked examples blank, because
-I will calculate them by hand. Keep it realistic for five students finishing by January 10. Write no test code.
+Read AGENTS.md, tasks/04-test-strategy.md, docs/requirements/requirements.md and docs/design/test-strategy.md.
+I am checking this strategy and must be able to explain it. Do not edit any file yet.
+List requirements with no test, tests that do not match their requirement, and permission table cells that
+disagree with section 3 of the requirements. Quote both texts. Do not calculate the worked examples for me.
+If something is fine, do not invent a problem.
 ```
 
 ## 4. Limits
 
-- Change only `docs/design/test-strategy.md` and the AI log.
+- Change only `docs/design/test-strategy.md`, the AI log and your row in `docs/contributions/m2.md`.
 - Use pytest, and the commands and 80% coverage limit from task 03.
 - Invented student names only.
 
@@ -73,8 +84,10 @@ Mistakes the agent is likely to make:
 
 ## 7. Hand back
 
-- [ ] Work is on branch `design/test-strategy`, in small commits
+- [ ] Your corrections are on branch `design/test-strategy`, in small commits
 - [ ] You ran every check in section 5 yourself
-- [ ] You added an entry to `docs/ai-log.md`, including what the agent got wrong
-- [ ] You opened a pull request, pasted in your check results, and asked Kiên to review
+- [ ] You completed the entry for this task in `docs/ai-log.md`, including what the first version got wrong
+- [ ] You wrote your row in `docs/contributions/m2.md`, saying only what you really did
+- [ ] You reviewed the pull request on GitHub: your check results in a comment, then **Approve** or **Request changes**
+- [ ] Kiên has looked at your corrections
 - [ ] You told Nam it is ready, and what is unfinished or uncertain
