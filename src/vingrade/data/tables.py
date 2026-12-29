@@ -8,6 +8,7 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    Integer,
     MetaData,
     String,
     Table,
@@ -47,7 +48,7 @@ def id_column() -> Column[object]:
 
 def link_to(target: str, *, cascade: bool = False, index: bool = True) -> Column[object]:
     """A required foreign key, named after the table it points to."""
-    name = {"users": "user_id", "courses": "course_id"}[target]
+    name = {"users": "user_id", "courses": "course_id", "sessions": "session_id"}[target]
     rule = "CASCADE" if cascade else None
     return Column(
         name, Uuid, ForeignKey(f"{target}.id", ondelete=rule), nullable=False, index=index
@@ -111,8 +112,29 @@ memberships = Table(
     UniqueConstraint("course_id", "user_id"),
 )
 
+sessions = Table(
+    "sessions",
+    metadata,
+    id_column(),
+    link_to("courses", cascade=True),
+    Column("name", String(200), nullable=False),
+    Column("presentation_seconds", Integer, nullable=False),
+    Column("qa_seconds", Integer, nullable=False),
+)
+
+grader_assignments = Table(
+    "grader_assignments",
+    metadata,
+    id_column(),
+    link_to("sessions", cascade=True, index=False),
+    link_to("users"),
+    UniqueConstraint("session_id", "user_id"),
+)
+
 mapper.map_imperatively(models.User, users)
 mapper.map_imperatively(models.AccountLink, account_links)
 mapper.map_imperatively(models.SignIn, sign_ins)
 mapper.map_imperatively(models.Course, courses)
 mapper.map_imperatively(models.Membership, memberships)
+mapper.map_imperatively(models.GradingSession, sessions)
+mapper.map_imperatively(models.GraderAssignment, grader_assignments)

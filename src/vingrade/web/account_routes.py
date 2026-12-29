@@ -8,7 +8,17 @@ from fastapi.responses import HTMLResponse, Response
 
 from vingrade.grading import accounts
 from vingrade.grading.errors import RuleError
-from vingrade.web.deps import COOKIE, AppSettings, CurrentUser, Hasher, Now, Uow, go, page
+from vingrade.web.deps import (
+    COOKIE,
+    AppSettings,
+    CurrentUser,
+    Hasher,
+    Now,
+    Uow,
+    go,
+    page,
+    show_link,
+)
 
 router = APIRouter()
 
@@ -100,5 +110,4 @@ def make_link(
     settings: AppSettings,
 ) -> HTMLResponse:
     link = accounts.link_for_grader(uow, user, course_id, grader_id, now)
-    base = settings.public_url or str(request.base_url).rstrip("/")
-    return page(request, "new_link.html", link=link, address=f"{base}/link/{link.token}", back="/")
+    return show_link(request, settings, link, f"/courses/{course_id}")

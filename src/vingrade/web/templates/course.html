@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ access.course.name }}{% endblock %}
+{% block crumbs %}<a href="/">Courses</a>{% endblock %}
+{% block content %}
+<h1>{{ access.course.name }}</h1>
+{% if sessions %}
+<ul class="plain">
+  {% for session in sessions %}
+  <li class="card"><a href="/sessions/{{ session.id }}">{{ session.name }}</a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>There is no grading session yet.</p>
+{% endif %}
+{% if access.is_instructor %}
+<section class="card">
+  <h2>New grading session</h2>
+  <form method="post" action="/courses/{{ access.course.id }}/sessions" class="row">
+    <label>Name <input name="name" maxlength="200" required></label>
+    <label>Presentation time <input name="presentation" value="5:00" size="6" required></label>
+    <label>Q&amp;A time <input name="qa" value="3:00" size="6" required></label>
+    <button class="btn primary">Create session</button>
+  </form>
+  <p class="muted">Times are in minutes, such as 5 or 2:40.</p>
+</section>
+{% endif %}
+{% endblock %}

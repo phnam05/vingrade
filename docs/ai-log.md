@@ -228,3 +228,16 @@ Copy this for each entry:
 | What was wrong | In its first review, of sign-in, the subagent reported five problems. The agent followed each one in the code and all five were real, although every test had passed. Four were corrected on the sign-in branch. The fifth, a link that stays valid after the grader joins another instructor's course, is corrected with US-02, which adds the code for joining. The subagent also pointed out a risk that comes from FR-17 itself: an instructor who makes a reset link for a grader could use it to sign in as that grader. For this first review, the new subagent was not loaded yet, so a general agent was told to follow its file |
 | How the instructions were refined | The app now records who made each link and when. Whether that is enough is a question for Nam and Kiên |
 | Commit or pull request | [Pull request 10](https://github.com/phnam05/vingrade/pull/10) |
+
+## 2026-12-29: courses, graders and time limits (US-02)
+
+| Field | Record |
+|---|---|
+| Person | Nam (first version), Long (check and corrections) |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | US-02, FR-2, FR-3, FR-23 and BR-15 from M1, and one place for permission checks as in the architecture |
+| What was generated | Course and session pages, adding and removing graders, time limits, a database step and 38 tests, including a table of who may do what |
+| How it was checked | The agent ran all checks. It broke six rules on purpose, and a test noticed each one. It created a course, a session and three graders in a real browser. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Long) |
+| What was wrong | The first tests did not try a grader of the course who is not assigned to this session. The coverage report showed that this refusal was never tested. Found by the teammate: TO DO (Long) |
+| How the instructions were refined | A test for this case was added. An old password link now stops working when a grader joins another course, as the permission reviewer had pointed out. Three scenarios need marks or groups, so they are tested in later pull requests |
+| Commit or pull request | [Pull request 11](https://github.com/phnam05/vingrade/pull/11) |

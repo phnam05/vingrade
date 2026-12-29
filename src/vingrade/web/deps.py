@@ -11,12 +11,15 @@ from fastapi.templating import Jinja2Templates
 
 from vingrade.data.database import SqlUnitOfWork
 from vingrade.grading import accounts
+from vingrade.grading.accounts import NewLink
+from vingrade.grading.courses import format_limit
 from vingrade.grading.models import User
 from vingrade.grading.ports import PasswordHasher, UnitOfWork
 from vingrade.web.settings import Settings
 
 COOKIE = "vingrade_session"
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+templates.env.filters["limit"] = format_limit
 
 
 class NotSignedInError(Exception):
@@ -75,3 +78,10 @@ def page(request: Request, name: str, status: int = 200, **values: object) -> HT
 def go(path: str) -> RedirectResponse:
     """After a change, send the browser to a normal page, so reloading does not repeat it."""
     return RedirectResponse(path, status_code=303)
+
+
+def show_link(request: Request, settings: Settings, link: NewLink, back: str) -> HTMLResponse:
+    """Show a new link once, so that the instructor can copy it."""
+    base = settings.public_url or str(request.base_url).rstrip("/")
+    address = f"{base}/link/{link.token}"
+    return page(request, "new_link.html", link=link, address=address, back=back)

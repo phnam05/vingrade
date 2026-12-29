@@ -5,10 +5,19 @@
 {% if courses %}
 <ul class="plain">
   {% for course, membership in courses %}
-  <li class="card">{{ course.name }} <span class="badge">{{ membership.role }}</span></li>
+  <li class="card"><a href="/courses/{{ course.id }}">{{ course.name }}</a> <span class="badge">{{ membership.role }}</span></li>
   {% endfor %}
 </ul>
 {% else %}
 <p>You are not in a course yet.</p>
+{% endif %}
+{% if user.can_create_courses %}
+<section class="card">
+  <h2>New course</h2>
+  <form method="post" action="/courses" class="row">
+    <label>Course name <input name="name" maxlength="200" required></label>
+    <button class="btn primary">Create course</button>
+  </form>
+</section>
 {% endif %}
 {% endblock %}

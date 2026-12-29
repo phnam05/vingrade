@@ -65,3 +65,23 @@ class Membership:
     user_id: UUID
     role: Role
     id: UUID = field(default_factory=uuid4)
+
+
+@dataclass(eq=False)
+class GradingSession:
+    """One round of presentations in a course, with its own graders, rubric and groups."""
+
+    course_id: UUID
+    name: str
+    presentation_seconds: int = 300
+    qa_seconds: int = 180
+    id: UUID = field(default_factory=uuid4)
+
+
+@dataclass(eq=False)
+class GraderAssignment:
+    """Says that a person marks in a session. An instructor marks only if they have one."""
+
+    session_id: UUID
+    user_id: UUID
+    id: UUID = field(default_factory=uuid4)

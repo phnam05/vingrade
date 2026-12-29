@@ -16,7 +16,15 @@ from sqlalchemy import text
 from vingrade.data.database import SqlUnitOfWork, make_engine, migrate
 from vingrade.data.tables import metadata
 from vingrade.grading.accounts import hash_token
-from vingrade.grading.models import Course, Membership, Role, SignIn, User
+from vingrade.grading.models import (
+    Course,
+    GraderAssignment,
+    GradingSession,
+    Membership,
+    Role,
+    SignIn,
+    User,
+)
 from vingrade.web.app import create_app
 from vingrade.web.deps import COOKIE
 from vingrade.web.settings import Settings
@@ -144,6 +152,56 @@ class World:
                 uow.courses.add_membership(Membership(course.id, grader.id, Role.GRADER))
             uow.commit()
         return course
+
+    def session(self, course: Course, *graders: User, name: str = "Finals") -> GradingSession:
+        session = GradingSession(course.id, name)
+        with self.uow() as uow:
+            uow.courses.add_session(session)
+            for grader in graders:
+                uow.courses.add_assignment(GraderAssignment(session.id, grader.id))
+            uow.commit()
+        return session
+
+
+@dataclass
+class Setup:
+    """Mai teaches course A, where Duc and Lan grade. Ha teaches course B, where Vy grades."""
+
+    world: World
+    mai: User
+    duc: User
+    lan: User
+    ha: User
+    vy: User
+    course: Course
+    session: GradingSession
+    other_session: GradingSession
+
+    def as_(self, who: str) -> TestClient:
+        """A browser of one of the people, or of "nobody"."""
+        if who == "nobody":
+            return browser(self.world.app)
+        user: User = getattr(self, who)
+        return self.world.browser_of(user)
+
+
+@pytest.fixture
+def setup(world: World) -> Setup:
+    mai, ha = (world.person(name, creates_courses=True) for name in ("Mai", "Ha"))
+    duc, lan, vy = (world.person(name) for name in ("Duc", "Lan", "Vy"))
+    course = world.course("Course A", mai, duc, lan)
+    other = world.course("Course B", ha, vy)
+    return Setup(
+        world=world,
+        mai=mai,
+        duc=duc,
+        lan=lan,
+        ha=ha,
+        vy=vy,
+        course=course,
+        session=world.session(course, duc, lan),
+        other_session=world.session(other, vy, name="Other finals"),
+    )
 
 
 @pytest.fixture
