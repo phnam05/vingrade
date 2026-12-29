@@ -280,3 +280,16 @@ Copy this for each entry:
 | What was wrong | A test showed that saving without a change added a false history entry, because 1 and 1.00 were compared as text. The permission reviewer found three problems that all tests had missed: on a shared computer, an open page of one grader could be saved under the name of the next one; two removals at the same moment could leave a grader in the course; and an error message named a grader who only had a private draft. One of the deliberate mistakes changed only a comment in the code, so the agent repeated it properly. Found by the teammate: TO DO (Huy) |
 | How the instructions were refined | Points are now written in one way in the history. Each page says whose mark it is, and the server refuses it for anyone else. All problems have a test |
 | Commit or pull request | [Pull request 14](https://github.com/phnam05/vingrade/pull/14) |
+
+## 2026-12-29: finalising and reopening (US-09)
+
+| Field | Record |
+|---|---|
+| Person | Nam (first version), Duy Anh (check and corrections) |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | US-09, BR-6, BR-9 and the finalising part of BR-15 |
+| What was generated | The final mark section on the group page, reopening, history entries for both, and 25 tests |
+| How it was checked | The agent ran all checks and finalised a group in a real browser. It broke five rules on purpose; four were noticed at once. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Duy Anh) |
+| What was wrong | A test showed that finalising a second time with other scores crashed, because the new scores were saved before the old ones were removed. No test noticed when the lock on a group was removed, and the first two attempts at a test were too weak, because the database also waits for another reason. A screenshot showed that a finalised group still said that marks can be changed. Found by the teammate: TO DO (Duy Anh) |
+| How the instructions were refined | The scores of an earlier time are now reused. The lock is tested on a reopened group, and the test was seen to fail without the lock |
+| Commit or pull request | PRLINK |
