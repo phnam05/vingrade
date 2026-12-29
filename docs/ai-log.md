@@ -240,4 +240,4 @@ Copy this for each entry:
 | How it was checked | The agent ran all checks. It broke six rules on purpose, and a test noticed each one. It created a course, a session and three graders in a real browser. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Long) |
 | What was wrong | The first tests did not try a grader of the course who is not assigned to this session. The coverage report showed that this refusal was never tested. Found by the teammate: TO DO (Long) |
 | How the instructions were refined | A test for this case was added. An old password link now stops working when a grader joins another course, as the permission reviewer had pointed out. Three scenarios need marks or groups, so they are tested in later pull requests |
-| Commit or pull request | PRLINK |
+| Commit or pull request | [Pull request 11](https://github.com/phnam05/vingrade/pull/11) |
