@@ -306,3 +306,16 @@ Copy this for each entry:
 | What was wrong | The agent had hidden the final mark from instructors who also mark, although M1 (section 3) lets every instructor see and export final marks. Its own test had confirmed the mistake. The columns of the Canvas gradebook come from the prototype and have not been compared with a real export. Found by the teammate: TO DO (Duy Anh) |
 | How the instructions were refined | The page and the test now follow M1. Comparing with a real export is a step in task 17 |
 | Commit or pull request | [Pull request 16](https://github.com/phnam05/vingrade/pull/16) |
+
+## 2026-12-29: AI feedback drafts (US-18)
+
+| Field | Record |
+|---|---|
+| Person | Nam |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | US-18, BR-12 to BR-14, and Google's current documentation |
+| What was generated | A Gemini adapter, drafts with sources, approval by the instructor, a practice mode without AI, and 33 tests with a pretend service |
+| How it was checked | The agent ran all checks and tried the page in a real browser with the practice mode. It broke seven rules on purpose. **Gemini itself was never called, because there is no key yet**, so the request format comes from the documentation only. NFR-12 (90% supported sentences) is not measured. Nam's own check: TO DO (Nam). |
+| What was wrong | Google recommends a newer interface than the one the agent knew. By default it stores every request at Google. Two of the deliberate mistakes were not noticed: one was harmless, because the page hides the draft as well; the other showed that no test checked whether a database connection stays busy while the AI is writing |
+| How the instructions were refined | The agent read the documentation before writing the adapter and switched the storing off, with a test for it. The missing test was added |
+| Commit or pull request | PRLINK |

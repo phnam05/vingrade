@@ -25,6 +25,7 @@ Each feature has a first version on its own branch and a pull request. The owner
 | [15 Check marking and independent grading (US-06, 07, 08, 11, 17)](15-marking.md) | Huy | Fri Jan 8 | Kiên |
 | [16 Check finalising and reopening (US-09)](16-finalise.md) | Duy Anh | Sat Jan 9 | Huy |
 | [17 Check feedback sheets and exports (US-10, US-12)](17-results.md) | Duy Anh | Sat Jan 9 | Long |
+| [18 Check AI feedback drafts (US-18)](18-ai-feedback.md) | Nam | Sun Jan 10 | Huy |
 
 ## What counts as finished
 
