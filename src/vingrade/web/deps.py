@@ -15,11 +15,13 @@ from vingrade.grading.accounts import NewLink
 from vingrade.grading.courses import format_limit
 from vingrade.grading.models import User
 from vingrade.grading.ports import PasswordHasher, UnitOfWork
+from vingrade.grading.rubrics import format_points
 from vingrade.web.settings import Settings
 
 COOKIE = "vingrade_session"
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 templates.env.filters["limit"] = format_limit
+templates.env.filters["points"] = format_points
 
 
 class NotSignedInError(Exception):

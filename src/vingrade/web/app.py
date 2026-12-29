@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException
 from vingrade.data.database import make_engine, make_sessions
 from vingrade.data.passwords import Argon2Hasher
 from vingrade.grading.errors import NotAllowedError, NotFoundError, RuleError
-from vingrade.web import account_routes, course_routes
+from vingrade.web import account_routes, course_routes, rubric_routes
 from vingrade.web.deps import NotSignedInError, go, page, utc_now
 from vingrade.web.settings import Settings
 
@@ -97,6 +97,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"))
     app.include_router(account_routes.router)
     app.include_router(course_routes.router)
+    app.include_router(rubric_routes.router)
 
     @app.get("/health")
     def health() -> dict[str, str]:
