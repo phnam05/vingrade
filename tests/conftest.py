@@ -1,0 +1,129 @@
+"""Shared test setup: a real PostgreSQL database, a clock we control, and signed-in browsers."""
+
+import tempfile
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pixeltable_pgserver
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+
+from vingrade.data.database import SqlUnitOfWork, make_engine, migrate
+from vingrade.data.tables import metadata
+from vingrade.grading.accounts import hash_token
+from vingrade.grading.models import Course, Membership, Role, SignIn, User
+from vingrade.web.app import create_app
+from vingrade.web.deps import COOKIE
+from vingrade.web.settings import Settings
+
+PASSWORD = "a long test password"  # noqa: S105 (invented, only used in tests)
+
+
+@dataclass
+class Clock:
+    now: datetime = field(default_factory=lambda: datetime(2027, 1, 4, 9, 0, tzinfo=UTC))
+
+    def __call__(self) -> datetime:
+        return self.now
+
+    def forward(self, **amount: float) -> None:
+        self.now += timedelta(**amount)
+
+
+@pytest.fixture(scope="session")
+def database_url() -> Iterator[str]:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        server = pixeltable_pgserver.get_server(Path(folder) / "db")
+        url: str = server.get_uri()
+        engine = make_engine(url)
+        migrate(engine)
+        engine.dispose()
+        yield url
+        server.cleanup()
+
+
+@pytest.fixture
+def clock() -> Clock:
+    return Clock()
+
+
+@pytest.fixture
+def app(database_url: str, clock: Clock) -> Iterator[FastAPI]:
+    """The app with an empty database."""
+    app = create_app(Settings(database_url=database_url, secure_cookies=False))
+    app.state.clock = clock
+    names = ", ".join(table.name for table in metadata.sorted_tables)
+    with app.state.engine.begin() as connection:
+        connection.execute(text(f"TRUNCATE {names} CASCADE"))
+    yield app
+    app.state.engine.dispose()
+
+
+@pytest.fixture
+def new_uow(app: FastAPI) -> Callable[[], SqlUnitOfWork]:
+    """A separate transaction, for preparing data and for checking what was really saved."""
+    return lambda: SqlUnitOfWork(app.state.sessions)
+
+
+def browser(app: FastAPI) -> TestClient:
+    """A browser that says, as real ones do, that changes come from our own page."""
+    return TestClient(app, headers={"Origin": "http://testserver"}, follow_redirects=False)
+
+
+@pytest.fixture
+def anonymous(app: FastAPI) -> TestClient:
+    return browser(app)
+
+
+class World:
+    """Short ways to prepare people and courses. All names are invented."""
+
+    def __init__(self, app: FastAPI, clock: Clock) -> None:
+        self.app = app
+        self.clock = clock
+
+    def uow(self) -> SqlUnitOfWork:
+        return SqlUnitOfWork(self.app.state.sessions)
+
+    def person(self, name: str, *, creates_courses: bool = False) -> User:
+        user = User(
+            email=f"{name.lower().replace(' ', '.')}@example.com",
+            name=name,
+            can_create_courses=creates_courses,
+        )
+        with self.uow() as uow:
+            uow.accounts.add_user(user)
+            uow.commit()
+        return user
+
+    def browser_of(self, user: User) -> TestClient:
+        client = browser(self.app)
+        token = f"token-of-{user.id}"
+        with self.uow() as uow:
+            if uow.accounts.sign_in(hash_token(token)) is None:
+                expires = self.clock.now + timedelta(hours=12)
+                uow.accounts.add_sign_in(
+                    SignIn(user_id=user.id, token_hash=hash_token(token), expires_at=expires)
+                )
+                uow.commit()
+        client.cookies.set(COOKIE, token)
+        return client
+
+    def course(self, name: str, instructor: User, *graders: User) -> Course:
+        course = Course(name=name)
+        with self.uow() as uow:
+            uow.courses.add_course(course)
+            uow.courses.add_membership(Membership(course.id, instructor.id, Role.INSTRUCTOR))
+            for grader in graders:
+                uow.courses.add_membership(Membership(course.id, grader.id, Role.GRADER))
+            uow.commit()
+        return course
+
+
+@pytest.fixture
+def world(app: FastAPI, clock: Clock) -> World:
+    return World(app, clock)
