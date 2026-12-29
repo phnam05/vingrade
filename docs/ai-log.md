@@ -1,5 +1,7 @@
 # AI usage and verification log
 
+What people decided and corrected is in the [decision log](decision-log.md).
+
 Add one entry for each task done with an AI agent, on the same day. Record what really happened; mistakes you caught are useful evidence. No passwords or personal data.
 
 Copy this for each entry:
@@ -174,3 +176,16 @@ Copy this for each entry:
 | What was wrong | Nothing found yet. Found by the teammate: TO DO (Duy Anh) |
 | How the instructions were refined | Not needed yet. |
 | Commit or pull request | [Pull request 7](https://github.com/phnam05/vingrade/pull/7) |
+
+## 2026-12-29: M1 version 1.3 and the design questions
+
+| Field | Record |
+|---|---|
+| Person | Nam |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | Settle the open questions from tasks 02 and 04, and update M1, the architecture, the test strategy and the report to match |
+| What was generated | BR-15 and four scenarios added; BR-1, BR-10, FR-3, NFR-12 and section 8 changed. The decision log was created from Nam's messages in the saved Claude Code conversations |
+| How it was checked | Nam answered the questions and approved the changes before they were made. The agent checked by script that IDs are unique and counted the scenarios. No teammate has reviewed the changes yet |
+| What was wrong | The agent had put the 90% target of NFR-12 into M1 without asking Nam clearly. It proposed blocking people from rejoining as graders, which Nam rejected. It presented the timer as an open question, although the prototype already answered it. M1 did not say that graders can be changed during a session |
+| How the instructions were refined | "Panel" was replaced with plain words. Corrections and decisions by a person now go in the decision log (`AGENTS.md`, rule 10) |
+| Commit or pull request | The commit that added this entry, and pull requests [5](https://github.com/phnam05/vingrade/pull/5), [6](https://github.com/phnam05/vingrade/pull/6) and [7](https://github.com/phnam05/vingrade/pull/7) |
