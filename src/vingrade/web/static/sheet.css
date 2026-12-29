@@ -1,0 +1,12 @@
+body { font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; color: #1d2430; max-width: 720px;
+  margin: 40px auto; padding: 0 20px; }
+h1 { font-size: 24px; margin: 0; }
+h2 { font-size: 18px; margin: 28px 0 8px; }
+.muted { color: #5a6271; }
+.mark { font-size: 28px; font-weight: 700; margin: 24px 0 8px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 8px 4px; border-bottom: 1px solid #d5d9e0; }
+.num { text-align: right; }
+.comment { white-space: pre-wrap; overflow-wrap: anywhere; }
+@page { margin: 20mm; }
+@media print { body { margin: 0; } }

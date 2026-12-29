@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feedback for {{ sheet.group.name }}</title>
+  <style>{{ style|safe }}</style>
+</head>
+<body>
+  <h1>{{ sheet.group.name }}</h1>
+  <p class="muted">{{ sheet.course }}, {{ sheet.session }}<br>{{ sheet.group.students|map(attribute="name")|join(", ") }}</p>
+  <p class="mark">Final mark: {{ sheet.mark|points }} / {{ sheet.maximum|points }}</p>
+  <table>
+    <thead><tr><th scope="col">Criterion</th><th scope="col" class="num">Score</th></tr></thead>
+    <tbody>{% for criterion, points in sheet.scores %}
+      <tr><td>{{ criterion.name }}</td><td class="num">{{ points|points }} / {{ criterion.max_points|points }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if sheet.has_rounding_difference %}<p class="muted">The scores do not add up exactly to the final mark because of rounding.</p>{% endif %}
+  <h2>Feedback</h2>
+  <p class="comment">{{ sheet.comment }}</p>
+</body>
+</html>

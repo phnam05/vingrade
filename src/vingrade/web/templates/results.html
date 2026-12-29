@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Results{% endblock %}
+{% block crumbs %}<a href="/courses/{{ access.course.id }}">{{ access.course.name }}</a> / <a href="/sessions/{{ access.session.id }}">{{ access.session.name }}</a>{% endblock %}
+{% block content %}
+<h1>Results</h1>
+<p>{{ results.sheets|length }} of {{ results.groups|length }} groups are finalised.</p>
+{% if results.not_ready %}
+<p class="caution">Not ready: {% for group in results.not_ready %}<a href="/groups/{{ group.id }}">{{ group.name }}</a>{{ ", " if not loop.last }}{% endfor %}.</p>
+{% endif %}
+<section class="card">
+  <h2>Feedback sheets</h2>
+  <p>One page for each finalised group, with the final mark, the score for each criterion and your comment. Sheets never show who graded. Open a sheet in the browser to print it or save it as PDF.</p>
+  {% if results.sheets %}<a class="btn primary" href="/sessions/{{ access.session.id }}/sheets">Download {{ results.sheets|length }} sheet{{ "s" if results.sheets|length != 1 }}</a>{% endif %}
+</section>
+<section class="card">
+  <h2>List of marks</h2>
+  <p>A CSV file with one row for each student. Students in groups that are not ready have a blank mark.</p>
+  <a class="btn" href="/sessions/{{ access.session.id }}/results.csv">Download the list</a>
+</section>
+<section class="card">
+  <h2>Marks for Canvas</h2>
+  <ol>
+    <li>In Canvas, open Grades and export the entire gradebook.</li>
+    <li>Choose that file here and check who gets a mark. VinGrade does not store the file.</li>
+    <li>Import the new file in Canvas, under Grades. Canvas shows all changes before it saves them.</li>
+  </ol>
+  <form method="post" action="/sessions/{{ access.session.id }}/canvas" enctype="multipart/form-data" class="row">
+    <label>Gradebook file <input type="file" name="file" accept=".csv,text/csv" required></label>
+    <button class="btn primary">Check the file</button>
+  </form>
+</section>
+{% endblock %}

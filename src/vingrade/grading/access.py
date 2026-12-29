@@ -79,6 +79,11 @@ def may_see_marks(access: SessionAccess, own_mark: Mark | None) -> bool:
     return access.is_instructor
 
 
+def may_see_final_mark(access: SessionAccess, own_mark: Mark | None) -> bool:
+    """Every instructor may see and export final marks (M1 section 3). Graders follow BR-1."""
+    return access.is_instructor or may_see_marks(access, own_mark)
+
+
 def group_access(uow: UnitOfWork, user: User, group_id: UUID) -> tuple[SessionAccess, Group]:
     """For opening a group. The group's own session decides who may."""
     group = uow.groups.group(group_id)

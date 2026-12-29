@@ -46,12 +46,20 @@ def decode(data: bytes) -> str:
     return data.decode(encoding)
 
 
-def read_rows(text: str) -> list[list[str]]:
-    """Excel writes ";" or a tab instead of a comma in some countries. The heading tells which."""
+def raw_rows(text: str) -> tuple[list[list[str]], str]:
+    """The cells exactly as written, and the separator.
+
+    Excel writes ";" or a tab instead of a comma in some countries. The heading tells which.
+    """
     heading = text.lstrip("\ufeff").split("\n", 1)[0]
     separator = max(",;\t", key=heading.count)
     reader = csv.reader(io.StringIO(text.lstrip("\ufeff"), newline=""), delimiter=separator)
-    return [[" ".join(cell.split()) for cell in row] for row in reader]
+    return list(reader), separator
+
+
+def read_rows(text: str) -> list[list[str]]:
+    rows, _ = raw_rows(text)
+    return [[" ".join(cell.split()) for cell in row] for row in rows]
 
 
 def find_column(headings: list[str], names: tuple[str, ...]) -> int | None:

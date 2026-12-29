@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Marks for Canvas{% endblock %}
+{% block crumbs %}<a href="/sessions/{{ access.session.id }}">{{ access.session.name }}</a> / <a href="/sessions/{{ access.session.id }}/results">Results</a>{% endblock %}
+{% block content %}
+{% macro people(title, names) %}{% if names %}<p class="caution"><b>{{ title }}</b> {{ names|join("; ") }}</p>{% endif %}{% endmacro %}
+<h1>Marks for Canvas</h1>
+<p>{{ plan.filled }} of {{ plan.marks|length }} students in the file get a mark.</p>
+{{ people("Not matched with a student in VinGrade, so their mark stays blank:", plan.unmatched) }}
+{{ people("In a group that is not finalised, so their mark stays blank:", plan.not_ready) }}
+{{ people("Have a final mark in VinGrade but are not in this file:", plan.missing) }}
+<form method="post" action="/sessions/{{ access.session.id }}/canvas/file" class="card">
+  <textarea name="text" hidden>
+{{ text }}</textarea>
+  <label>Assignment
+    <select name="assignment" required>
+      {% if points|length > 1 %}<option value="">Choose the assignment</option>{% endif %}
+      {% for name, other in points.items() %}<option value="{{ name }}">{{ name }}{% if other %} (worth {{ other }} points in Canvas, but {{ results.maximum|points }} here){% endif %}</option>{% endfor %}
+    </select>
+  </label>
+  {% if points.values()|select|list %}<p class="muted">Marks are not converted. If the points differ, correct the assignment in Canvas first.</p>{% endif %}
+  <button class="btn primary">Download the file for Canvas</button>
+  <a class="btn" href="/sessions/{{ access.session.id }}/results">Back</a>
+</form>
+{% endblock %}
