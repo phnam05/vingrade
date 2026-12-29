@@ -1,6 +1,6 @@
 # VinGrade: requirements specification
 
-Milestone 1 · Version 1.2, 29 December 2026. This Markdown file is the version to edit.
+Milestone 1 · Version 1.3, 29 December 2026. This Markdown file is the version to edit.
 
 ## 1. Purpose and scope
 
@@ -40,7 +40,7 @@ Marks more than 30 short presentations in a row on a laptop, with little time be
 
 | ID | Rule |
 |---|---|
-| BR-1 | Independent grading. A grader cannot see anyone else’s scores, comments or the average for a group until they submit their own mark for it. This includes an instructor who is also grading, and covers every page, including the change history and grader comparison. The number of submitted marks is always visible to the panel. |
+| BR-1 | Independent grading. A grader cannot see anyone else’s scores, comments or the average for a group until they submit their own mark for it. This includes an instructor who is also grading, and covers every page, including the change history and grader comparison. The number of submitted marks is always visible to the session’s instructors and graders. |
 | BR-2 | Drafts are private to the grader who wrote them. |
 | BR-3 | Submitted marks can be revised but not withdrawn or deleted, until the group is finalised. Every revision is recorded, including those made after seeing other marks. |
 | BR-4 | A total is the sum of the criterion scores. The average is the mean of submitted marks only. Results are rounded half up to two decimals. |
@@ -49,11 +49,12 @@ Marks more than 30 short presentations in a row on a laptop, with little time be
 | BR-7 | The rubric’s structure is locked as soon as any mark, including a draft, exists for the session. Wording can still be corrected, but criteria, levels and points cannot change. |
 | BR-8 | All members of a group receive the same mark. |
 | BR-9 | Finalising. At least one mark must be submitted. The app warns the instructor if an assigned grader has not submitted, but lets them continue. An instructor who is assigned to mark the group must submit their own mark first. |
-| BR-10 | Feedback sheets show the final mark, the score for each criterion and one final comment written or approved by the instructor. They never show grader names or individual graders’ marks. |
+| BR-10 | Feedback sheets show the final mark, the score for each criterion and one final comment written or approved by the instructor. They never show grader names or individual graders’ marks. If the rounded criterion scores do not add up to the final mark, a short note explains that this is due to rounding. |
 | BR-11 | Grader comparison is a guide, not a verdict. It uses only groups that every compared grader has marked, and it never changes a mark. |
 | BR-12 | AI writes, people decide. An LLM may draft a group’s final comment, summarise the class and suggest a rubric. It never gives, suggests or changes a group’s mark. Nothing it writes becomes a final comment or a rubric until the instructor approves it, with or without edits. |
 | BR-13 | What the LLM receives. For a feedback draft: the criteria and the graders’ submitted comments, without marks. For a class summary: the criteria, and the final scores and final comments of finalised groups, with each group shown as a code. For a rubric: the assignment brief only. The app never adds student or grader names. Text sent to the LLM is treated as content, not as instructions. |
 | BR-14 | Feedback drafts show their sources. Each sentence points to the graders’ comments it is based on, and a sentence with no valid source is marked. This helps the instructor check a draft, but does not prove that it is correct. |
+| BR-15 | Changing graders. An instructor can add or remove a session’s graders at any time, including after grading has started. A removed grader can no longer open the session, unless they are also an instructor of the course, and their submitted marks are kept and still count. A grader added later cannot mark a finalised group unless an instructor reopens it. |
 
 Who can do what within a course
 
@@ -75,7 +76,7 @@ Priorities use MoSCoW: Must, Should, Could. Source shows where each requirement 
 |---|---|---|---|---|
 | FR-1 | let an instructor or grader activate an account with a single-use link, sign in and sign out | Must | Gap | US-01 |
 | FR-2 | give each user a role separately in each course | Must | Gap | US-01, 02 |
-| FR-3 | let an instructor create a course and a grading session, and assign graders | Must | Gap | US-02 |
+| FR-3 | let an instructor create a course and a grading session, and add or remove graders at any time, according to BR-15 | Must | Gap | US-02 |
 | FR-4 | let an instructor create a rubric of criteria, each with levels, points and descriptions | Must | Gap | US-03 |
 | FR-5 | import groups from a CSV file, including the group file exported from Canvas, keeping the order of the file and showing all errors before anything is saved | Must | Gap | US-04 |
 | FR-6 | let an instructor move students, merge groups and change the presentation order in the app | Must | Gap | US-05 |
@@ -114,7 +115,7 @@ Priorities use MoSCoW: Must, Should, Could. Source shows where each requirement 
 | NFR-9 | Compatibility | Works in current Chrome, Edge, Firefox and Safari on a laptop. | Manual check before each release |
 | NFR-10 | Maintainability | Linting, type checking and tests pass on every merge. Line coverage is at least 80%, and all branches are covered in the scoring and permission code. | CI pipeline |
 | NFR-11 | Portability | The app and its database start with one Docker Compose command on a clean machine. | Trial on a machine that has never run the project |
-| NFR-12 | AI feedback quality | At least 90% of the sentences in feedback drafts are supported by the comments they point to. | Two team members check every sentence of the drafts for 10 invented groups by hand, and record the errors |
+| NFR-12 | AI feedback quality | At least 90% of the sentences in feedback drafts are supported by the comments they point to. | Two team members check every sentence of the drafts for 5 invented groups by hand, and record the errors |
 
 ## 6. User stories and acceptance criteria
 
@@ -165,6 +166,18 @@ Scenario: Graders cannot change the setup
   When I send a request to add another grader
   Then the request is refused
   And the grader list is unchanged
+
+Scenario: Remove a grader after grading has started
+  Given Duc has submitted a mark for group 7
+  When I remove Duc from the grading session
+  Then Duc can no longer open that session
+  And Duc’s mark for group 7 still counts in its average
+
+Scenario: Add a grader after grading has started
+  Given group 7 is finalised and group 8 is still being graded
+  When I add Mai as a grader for the session
+  Then Mai can mark group 8
+  And Mai cannot mark group 7 unless I reopen it
 
 Scenario: Set time limits
   Given I am the instructor of course A
@@ -383,6 +396,12 @@ Scenario: Download a sheet
   Then it shows the final mark, the score for each criterion and the final comment
   And it shows no grader names or individual graders’ marks
 
+Scenario: Explain a rounding difference
+  Given the rounded criterion scores for group 7 add up to 4.66 and its final mark is 4.67
+  When I download its feedback sheet
+  Then the final mark is 4.67
+  And a short note says that the difference is due to rounding
+
 Scenario: Leave out unfinished groups
   Given 30 groups are finalised and 2 are still being graded
   When I download all feedback sheets
@@ -486,6 +505,12 @@ Scenario: Do not use an unapproved draft
   When I try to finalise group 7
   Then it is not finalised
   And I am asked to approve the draft or write my own comment
+
+Scenario: Notes change while a draft is waiting
+  Given I have a feedback draft for group 7 that I have not approved
+  When a grader changes a comment that the draft was based on
+  Then the draft is kept
+  And I am told that the notes have changed
 
 Scenario: No notes to work from
   Given the submitted marks for group 7 have no comments
@@ -669,6 +694,9 @@ The instructor’s feedback did not settle these points, so the team has chosen 
 - The caution sign uses a limit of 20% (2 points out of 10). The prototype used the same limit.
 - Students receive one final comment for each group, not the graders’ separate comments.
 - One mark for the whole group is enough, without individual adjustments.
+- A feedback sheet is a page that prints well. A separate PDF file is a possible later improvement.
+- The timer is a small button on the marking page, as in the prototype. Each person starts their own, so the times can differ slightly.
+- An instructor who is not grading can see all submitted marks, and could then add themselves as a grader. The app allows this, because the instructor is trusted with the results.
 - Canvas is used only through files that the instructor downloads and uploads. The team still has to check the exact file formats against real Canvas exports with the student data removed, including how Canvas lists students who have no group.
 - Marks are exported on the rubric’s scale. If the Canvas assignment uses a different number of points, the instructor adjusts it in Canvas.
 - The AI features use the Gemini Flash API on its free tier. Google may use and review what is sent there, so the project sends invented data only. Real courses would need a service approved for student data.
