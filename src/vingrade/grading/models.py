@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from decimal import Decimal
 from enum import StrEnum
 from uuid import UUID, uuid4
 
@@ -84,4 +85,81 @@ class GraderAssignment:
 
     session_id: UUID
     user_id: UUID
+    id: UUID = field(default_factory=uuid4)
+
+
+@dataclass(eq=False)
+class Level:
+    """One possible score for a criterion, such as "2 points: clear and complete"."""
+
+    points: Decimal
+    description: str
+    id: UUID = field(default_factory=uuid4)
+
+
+@dataclass(eq=False)
+class Criterion:
+    """One line of the rubric. A session's criteria together are its rubric."""
+
+    session_id: UUID
+    name: str
+    max_points: Decimal
+    position: int
+    levels: list[Level] = field(default_factory=list)
+    id: UUID = field(default_factory=uuid4)
+
+
+@dataclass(eq=False)
+class Student:
+    """A name on a list. Students have no account.
+
+    `canvas_id` is the number Canvas gives the person, `school_id` the one from the university.
+    """
+
+    name: str
+    position: int
+    canvas_id: str | None = None
+    school_id: str | None = None
+    id: UUID = field(default_factory=uuid4)
+
+
+@dataclass(eq=False)
+class Group:
+    """A presenting group. Its own time limits, if any, replace those of the session."""
+
+    session_id: UUID
+    name: str
+    position: int
+    presentation_seconds: int | None = None
+    qa_seconds: int | None = None
+    students: list[Student] = field(default_factory=list)
+    id: UUID = field(default_factory=uuid4)
+
+
+class MarkState(StrEnum):
+    DRAFT = "draft"
+    SUBMITTED = "submitted"
+
+
+@dataclass(eq=False)
+class CriterionScore:
+    """`points` is empty while the grader has not chosen a level."""
+
+    criterion_id: UUID
+    points: Decimal | None = None
+    comment: str = ""
+    id: UUID = field(default_factory=uuid4)
+
+
+@dataclass(eq=False)
+class Mark:
+    """What one person gives one group."""
+
+    group_id: UUID
+    user_id: UUID
+    updated_at: datetime
+    state: MarkState = MarkState.DRAFT
+    overall_comment: str = ""
+    submitted_at: datetime | None = None
+    scores: list[CriterionScore] = field(default_factory=list)
     id: UUID = field(default_factory=uuid4)
