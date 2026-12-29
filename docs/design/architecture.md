@@ -189,7 +189,7 @@ sequenceDiagram
     W->>R: view_group(user, group 7)
     R->>D: Load the user's role, grader assignment and own mark
     D-->>R: Role, assignment, own mark
-    alt No role in this course
+    alt No role in this course, or a grader who is not assigned to this session
         R-->>W: Refused
         W-->>G: Not found
     else Assigned to mark, own mark not submitted
@@ -197,7 +197,7 @@ sequenceDiagram
         D-->>R: 1
         R-->>W: Own draft, and "1 submitted"
         W-->>G: Marking form without other marks
-    else Own mark submitted
+    else Assigned and own mark submitted, or an instructor who is not assigned
         R->>D: Load submitted marks
         D-->>R: Submitted marks
         R->>R: Calculate totals and average
@@ -209,6 +209,8 @@ sequenceDiagram
 In the second case, the other marks are **never loaded**. They cannot reach the browser by accident, not even hidden in the page (NFR-1).
 
 An instructor who is assigned to mark follows the same path, so they are also blocked until they submit. An instructor who is not assigned goes straight to the last case (US-08).
+
+A grader who was removed from the session is refused, even if they submitted a mark before. The mark still counts in the average (BR-15).
 
 Every page that shows marks uses the same check: the change history, the grader comparison and the feedback draft too (BR-1).
 
@@ -262,7 +264,7 @@ sequenceDiagram
     W-->>I: Show the draft or the message
     I->>W: Edit and approve
     W->>R: approve_draft(user, draft, edited text)
-    R->>R: Check permission again
+    R->>R: Check permission again, and that the group is not finalised
     R->>D: Save the text as the final comment
 ```
 
