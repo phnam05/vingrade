@@ -227,4 +227,4 @@ Copy this for each entry:
 | How it was checked | The script was used on sign-in: it noticed all eight deliberate mistakes. The subagent's first review is recorded below. Nam's own check: TO DO (Nam). |
 | What was wrong | In its first review, of sign-in, the subagent reported five problems. The agent followed each one in the code and all five were real, although every test had passed. Four were corrected on the sign-in branch. The fifth, a link that stays valid after the grader joins another instructor's course, is corrected with US-02, which adds the code for joining. The subagent also pointed out a risk that comes from FR-17 itself: an instructor who makes a reset link for a grader could use it to sign in as that grader. For this first review, the new subagent was not loaded yet, so a general agent was told to follow its file |
 | How the instructions were refined | The app now records who made each link and when. Whether that is enough is a question for Nam and Kiên |
-| Commit or pull request | PRLINK |
+| Commit or pull request | [Pull request 10](https://github.com/phnam05/vingrade/pull/10) |
