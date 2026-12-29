@@ -202,3 +202,16 @@ Copy this for each entry:
 | What was wrong | The agent's first version let a removed grader who had already submitted see all marks, which contradicts BR-15. It also did not check that a group was still open when an AI draft was approved, so a finalised comment could change |
 | How the instructions were refined | The diagram now refuses graders who are not assigned to the session, and approval checks that the group is not finalised |
 | Commit or pull request | [Pull request 5](https://github.com/phnam05/vingrade/pull/5) and [pull request 8](https://github.com/phnam05/vingrade/pull/8) |
+
+## 2026-12-29: sign-in and accounts (US-01)
+
+| Field | Record |
+|---|---|
+| Person | Nam (first version), Kiên (check and corrections) |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | US-01, FR-1, FR-2, FR-17, FR-18 and NFR-2 from M1, the layers and patterns in the architecture, and PostgreSQL from a Python package |
+| What was generated | The rules, database tables and pages for accounts, two commands for the team, test setup with a real PostgreSQL, 44 tests, and a script that breaks a rule on purpose |
+| How it was checked | The agent ran all checks; 44 tests passed. It then broke eight rules on purpose, and a test noticed each one. It also activated an account, entered a wrong password, signed in and signed out in a real browser. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Kiên) |
+| What was wrong | M1 lets an instructor make a reset link for a grader, without a limit. With that, an instructor could add someone else's grader to their own course, reset the password and get into the other course. Found by the agent while writing the rule. Found by the teammate: TO DO (Kiên) |
+| How the instructions were refined | The app refuses such a link when the person is an instructor or also works in a course of another instructor. The team can still make one with a command |
+| Commit or pull request | PRLINK |

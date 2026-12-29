@@ -12,6 +12,14 @@ Tasks 02 to 05 already have a first version on their own branch, made by Nam wit
 | [04 Complete the test strategy](04-test-strategy.md) | Huy | Sat Jan 2 | Kiên |
 | [05 Complete the milestone report](05-milestone-report.md) | Duy Anh | Sun Jan 3 | Nam |
 
+## Checking the features
+
+Each feature has a first version on its own branch and a pull request. The owner checks it. **The pull requests build on each other, so merge them in the order of this table**, after pull request 4.
+
+| Task | Owner (proposal) | Deadline (23:59) | Reviewer |
+|---|---|---|---|
+| [11 Check sign-in and accounts (US-01)](11-sign-in.md) | Kiên | Thu Jan 7 | Long |
+
 ## What counts as finished
 
 1. Every check in section 5 of the task gives the expected result, and **you** ran it, not only your agent.

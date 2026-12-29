@@ -45,24 +45,39 @@ Everyone adds to `docs/ai-log.md` and the files in `docs/contributions/`, so Git
 
 ## Running the app
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python version for you.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python version and a private PostgreSQL for you, so you need no Docker and no database of your own.
 
 ```bash
 uv sync --locked
-uv run uvicorn vingrade.web.app:app --reload
+uv run vingrade dev
 ```
 
-Then open <http://127.0.0.1:8000/health>. You should see `{"status":"ok"}`. Press Ctrl+C to stop.
+Open <http://127.0.0.1:8000>. Press Ctrl+C to stop. The database is kept in the folder `.devdb`; delete that folder to start again with an empty one.
+
+There is no public registration. In a second terminal, create an instructor and open the link that it prints:
+
+```bash
+uv run vingrade create-instructor mai@example.com "Mai Tran"
+```
+
+Someone lost their password and has no instructor to ask? `uv run vingrade reset-link mai@example.com`.
+
+| Setting (environment variable) | Meaning |
+|---|---|
+| `DATABASE_URL` | Address of a PostgreSQL database. Without it, the private one is used |
+| `VINGRADE_PUBLIC_URL` | Address people use, for links that are copied |
+| `VINGRADE_SECURE_COOKIES` | `0` allows signing in without HTTPS. For local use only |
 
 ## Checking your code
 
-Run these before you push. GitHub runs the same commands on every pull request.
+Run these before you push. GitHub runs the first four on every pull request. The last one checks that every branch of the rules is tested (NFR-10); run it yourself until it is added to CI.
 
 ```bash
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy src
 uv run pytest --cov=vingrade --cov-fail-under=80
+uv run coverage report --include="*/grading/*" --fail-under=100
 ```
 
 To correct the formatting automatically, run `uv run ruff format .`
