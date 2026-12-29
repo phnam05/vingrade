@@ -55,6 +55,7 @@ We used Claude Code for the specification and the first versions of the M2 work.
 ## 5. Known gaps
 
 - M1 versions 1.1 to 1.4 reached `main` without a teammate's review, and none has been recorded since.
+- Pull requests 4 to 7 (all of M2 and this report) were merged on 30 December with Nam's approval, but without a teammate's review.
 - Some early text changes went straight to `main`, without a pull request.
 - The Canvas file formats have not been checked against real exports.
 - The 90% target for AI feedback (NFR-12) was proposed by the AI agent. Nam accepted it on 29 December, with 5 test groups. The other members have not confirmed it yet.
@@ -67,4 +68,4 @@ M3 is due on January 11: features built with agents, a subagent, a custom skill 
 
 ## 7. Contributions
 
-See the statements for [M1](contributions/m1.md) and [M2](contributions/m2.md). Each member writes their own row.
+See the statements for [M1](contributions/m1.md) and [M2](contributions/m2.md). They show what was recorded as of 30 December.

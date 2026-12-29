@@ -130,11 +130,11 @@ Copy this for each entry:
 | Field | Record |
 |---|---|
 | Person | Nam (first version), Kiên (check and corrections) |
-| Agent and model | Claude Code, Claude Opus 5.6. Kiên's agent: TO DO (Kiên) |
+| Agent and model | Claude Code, Claude Opus 5.6. |
 | What was specified | Task 03 as written |
 | What was generated | A small FastAPI app with a health check, one test, the CI workflow, and README commands |
-| How it was checked | The agent ran the install, linting, formatting, type check, tests and the app on Windows; all passed. The test that CI can fail was left for Kiên. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Kiên) |
-| What was wrong | The first version used `httpx` for tests, which gave a warning that it is out of date with this version of FastAPI. Found by the teammate: TO DO (Kiên) |
+| How it was checked | The agent ran the install, linting, formatting, type check, tests and the app on Windows; all passed. The test that CI can fail was left for Kiên. Nam approved it for merging on 30 December. Teammate's check: none recorded as of 30 December |
+| What was wrong | The first version used `httpx` for tests, which gave a warning that it is out of date with this version of FastAPI. |
 | How the instructions were refined | `httpx` was replaced with `httpx2`, and the warning disappeared. |
 | Commit or pull request | [Pull request 4](https://github.com/phnam05/vingrade/pull/4) |
 
@@ -143,11 +143,11 @@ Copy this for each entry:
 | Field | Record |
 |---|---|
 | Person | Nam (first version), Long (check and corrections) |
-| Agent and model | Claude Code, Claude Opus 5.6. Long's agent: TO DO (Long) |
+| Agent and model | Claude Code, Claude Opus 5.6. |
 | What was specified | Task 02 as written |
 | What was generated | `docs/design/architecture.md` with six diagrams, three patterns, design decisions and open questions |
-| How it was checked | The agent drew all six diagrams with Mermaid and looked at each one, and checked by script that every requirement ID exists. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Long) |
-| What was wrong | Designing showed gaps in M1, such as an instructor who leaves the panel to see hidden marks. They are listed as open questions. Found by the teammate: TO DO (Long) |
+| How it was checked | The agent drew all six diagrams with Mermaid and looked at each one, and checked by script that every requirement ID exists. Nam approved it for merging on 30 December. Teammate's check: none recorded as of 30 December |
+| What was wrong | Designing showed gaps in M1, such as an instructor who leaves the panel to see hidden marks. They are listed as open questions. |
 | How the instructions were refined | Not needed yet. |
 | Commit or pull request | [Pull request 5](https://github.com/phnam05/vingrade/pull/5) |
 
@@ -156,11 +156,11 @@ Copy this for each entry:
 | Field | Record |
 |---|---|
 | Person | Nam (first version), Huy (check and corrections) |
-| Agent and model | Claude Code, Claude Opus 5.6. Huy's agent: TO DO (Huy) |
+| Agent and model | Claude Code, Claude Opus 5.6. |
 | What was specified | Task 04 as written, with expected values left blank. On 30 December Nam asked the agent to fill in the parts left for Huy, so that M2 is ready in time |
 | What was generated | `docs/design/test-strategy.md`. On 30 December: five risks taken from the prototype's recorded problems, and the results of the worked examples. The document says that these are the agent's, not Huy's |
-| How it was checked | The agent checked by script that US-01 to US-20 and NFR-1 to NFR-12 all appear. It worked out the examples from BR-4 and BR-5, then compared them with the scoring code: they agree. Both were made by the same AI, so this does not replace a check by hand. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Huy) |
-| What was wrong | The permission table showed a case M1 does not cover: someone who joins the panel after a group is finalised. Found by the teammate: TO DO (Huy) |
+| How it was checked | The agent checked by script that US-01 to US-20 and NFR-1 to NFR-12 all appear. It worked out the examples from BR-4 and BR-5, then compared them with the scoring code: they agree. Both were made by the same AI, so this does not replace a check by hand. Nam approved it for merging on 30 December. Teammate's check: none recorded as of 30 December |
+| What was wrong | The permission table showed a case M1 does not cover: someone who joins the panel after a group is finalised. |
 | How the instructions were refined | Not needed yet. |
 | Commit or pull request | [Pull request 6](https://github.com/phnam05/vingrade/pull/6) |
 
@@ -169,11 +169,11 @@ Copy this for each entry:
 | Field | Record |
 |---|---|
 | Person | Nam (first version), Duy Anh (check and corrections) |
-| Agent and model | Claude Code, Claude Opus 5.6. Duy Anh's agent: TO DO (Duy Anh) |
+| Agent and model | Claude Code, Claude Opus 5.6. |
 | What was specified | Task 05 as written, using only facts from the repository |
 | What was generated | `docs/report-m1-m2.md`, with "TO DO" where something has not happened yet |
-| How it was checked | The agent checked the length and the links. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Duy Anh) |
-| What was wrong | Nothing found yet. Found by the teammate: TO DO (Duy Anh) |
+| How it was checked | The agent checked the length and the links. Nam approved it for merging on 30 December. Teammate's check: none recorded as of 30 December |
+| What was wrong | Nothing found yet. |
 | How the instructions were refined | Not needed yet. |
 | Commit or pull request | [Pull request 7](https://github.com/phnam05/vingrade/pull/7) |
 

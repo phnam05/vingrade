@@ -1,6 +1,6 @@
 # Architecture and UML design
 
-Milestone 2 · First version, 29 December 2026, made by Nam with Claude Code. To be checked and completed by Long (task 02).
+Milestone 2 · 30 December 2026, made by Nam with Claude Code. Long leads architecture and has not checked it yet (task 02).
 
 This document says how VinGrade is built and why. IDs such as BR-1 and US-07 refer to [the requirements](../requirements/requirements.md).
 
@@ -328,7 +328,7 @@ Both changes add a history entry (FR-13).
 
 ## 9. Questions that came up while designing
 
-Nam decided these on 29 December, and M1 version 1.3 includes them. **Long checks them** and tells Nam about any disagreement.
+Nam decided these on 29 December, and M1 version 1.3 includes them. Long has not confirmed them yet.
 
 1. **Can an instructor look at the marks and then start grading?** Yes. The app does not block it, because the instructor is trusted with the results (M1, section 8). BR-1 still applies from the moment they are assigned to mark.
 2. **Can graders change during a session?** Yes, at any time (BR-15). Removing a grader deletes the assignment, not their submitted marks. A new grader cannot mark a finalised group unless it is reopened.
