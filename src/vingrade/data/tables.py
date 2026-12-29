@@ -59,6 +59,7 @@ def link_to(target: str, *, cascade: bool = False, index: bool = True) -> Column
         "groups": "group_id",
         "criteria": "criterion_id",
         "marks": "mark_id",
+        "results": "result_id",
     }[target]
     rule = "CASCADE" if cascade else None
     return Column(
@@ -208,6 +209,27 @@ criterion_scores = Table(
     UniqueConstraint("mark_id", "criterion_id"),
 )
 
+results = Table(
+    "results",
+    metadata,
+    id_column(),
+    Column("group_id", Uuid, ForeignKey("groups.id", ondelete="CASCADE"), nullable=False),
+    Column("state", enum_type(models.ResultState), nullable=False),
+    Column("final_comment", Text, nullable=False),
+    Column("change_reason", Text, nullable=False),
+    UniqueConstraint("group_id"),
+)
+
+final_scores = Table(
+    "final_scores",
+    metadata,
+    id_column(),
+    link_to("results", cascade=True, index=False),
+    link_to("criteria"),
+    Column("points", points_type, nullable=False),
+    UniqueConstraint("result_id", "criterion_id"),
+)
+
 # The database itself refuses to change or delete these rows (see migration 0004).
 history = Table(
     "history",
@@ -261,3 +283,11 @@ mapper.map_imperatively(
     },
 )
 mapper.map_imperatively(models.HistoryEntry, history)
+mapper.map_imperatively(models.FinalScore, final_scores)
+mapper.map_imperatively(
+    models.Result,
+    results,
+    properties={
+        "scores": relationship(models.FinalScore, cascade="all, delete-orphan", lazy="selectin")
+    },
+)

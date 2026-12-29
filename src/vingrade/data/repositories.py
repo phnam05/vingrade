@@ -19,6 +19,8 @@ from vingrade.grading.models import (
     Mark,
     MarkState,
     Membership,
+    Result,
+    ResultState,
     SignIn,
     User,
 )
@@ -303,6 +305,33 @@ class SqlMarks:
             select(t.marks.c.group_id, t.marks.c.state)
             .join(t.groups, t.groups.c.id == t.marks.c.group_id)
             .where(t.groups.c.session_id == session_id, t.marks.c.user_id == user_id)
+        )
+        return {group_id: state for group_id, state in rows}
+
+
+class SqlResults:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def add(self, result: Result) -> None:
+        self._session.add(result)
+
+    def result(self, group_id: UUID) -> Result | None:
+        return self._session.scalar(
+            select(Result)
+            .where(t.results.c.group_id == group_id)
+            .execution_options(populate_existing=True)
+        )
+
+    def is_finalised(self, group_id: UUID) -> bool:
+        state = select(t.results.c.state).where(t.results.c.group_id == group_id)
+        return self._session.scalar(state) is ResultState.FINALISED
+
+    def states(self, session_id: UUID) -> dict[UUID, ResultState]:
+        rows = self._session.execute(
+            select(t.results.c.group_id, t.results.c.state)
+            .join(t.groups, t.groups.c.id == t.results.c.group_id)
+            .where(t.groups.c.session_id == session_id)
         )
         return {group_id: state for group_id, state in rows}
 
