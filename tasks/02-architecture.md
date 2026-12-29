@@ -1,4 +1,4 @@
-# Task 02: check and complete the architecture and UML design
+# Task 02: check the architecture and UML design
 
 | For | Deadline | Reviewer | Milestone |
 |---|---|---|---|
@@ -8,28 +8,25 @@
 
 Make `docs/design/architecture.md` correct, and be able to explain it. It shows how the app is structured, with UML diagrams and reasons for the design patterns. M2 is marked on this, and we build the code from it.
 
-A first version already exists, made by Nam with Claude Code so that nobody has to wait. **It has not been checked by a teammate, so expect mistakes.** You lead this area: change whatever is wrong or more complicated than it needs to be.
+It is already written and merged, made by Nam with Claude Code. **No teammate has checked it, so expect mistakes.** You lead this area: point out whatever is wrong or more complicated than it needs to be.
 
 ## 2. Context files
 
 | File | What to read | Why |
 |---|---|---|
-| `docs/design/architecture.md` on branch `design/architecture` | All of it, after step 2 | The first version you are checking |
+| `docs/design/architecture.md` | All of it, after step 1 | The document you are checking |
 | `AGENTS.md` | Decided technology | The layers are already chosen |
 | `docs/requirements/requirements.md` | Section 3, US-01, US-02, US-04 to US-12, US-17 to US-20, NFR-1 to NFR-5 | The hardest rules to design for |
 
 ## 3. Instructions
 
-1. Get the first version:
+1. **Before opening the document**, draw the main objects on paper: course, session, rubric, criterion, level, group, student, user, role, mark, result, history entry, time limit, AI draft. How do they connect?
+2. Read the document and compare it with your drawing. Write down every difference and everything you don't understand.
+3. Paste the prompt below into your agent. Decide yourself which of its findings are real.
+4. Read section 9, the questions Nam has already decided. Say for each one whether you agree.
+5. Write your findings in a comment on [pull request 5](https://github.com/phnam05/vingrade/pull/5), as section 7 shows.
 
-   ```bash
-   git fetch
-   git switch design/architecture
-   ```
-2. **Before opening the document**, draw the main objects on paper: course, session, rubric, criterion, level, group, student, user, role, mark, result, history entry, time limit, AI draft. How do they connect?
-3. Read the document and compare it with your drawing. Write down every difference and everything you don't understand.
-4. Paste the prompt below into your agent. Decide yourself which of its findings are real.
-5. Correct the document. Section 9 lists questions Nam has already decided. Tell Nam if you disagree with an answer.
+**Want to correct it yourself?** You need the GitHub invitation for this. Start a new branch from `main` called `review/m2-long`, make your corrections, and open a new pull request. Otherwise your comment is enough, and Nam makes the change.
 
 The document must have:
 - a component diagram with the three layers, the database, and the Gemini Flash API
@@ -50,7 +47,7 @@ If something is fine, do not invent a problem. Then explain any part I ask about
 
 ## 4. Limits
 
-- Change only `docs/design/architecture.md`, the AI log and your row in `docs/contributions/m2.md`.
+- If you change files, change only `docs/design/architecture.md` and the AI log.
 - Keep the technology and layers from `AGENTS.md`.
 - No extra services such as queues, caches or microservices. The Gemini Flash API is the only outside service, and grading must work without it.
 - Canvas is used only through uploaded and downloaded files. There is no direct connection.
@@ -59,7 +56,7 @@ If something is fine, do not invent a problem. Then explain any part I ask about
 
 | Check | How | Expected result |
 |---|---|---|
-| Diagrams display | Open the file on GitHub on your branch | Every diagram is drawn, with no error box |
+| Diagrams display | Open the file on GitHub | Every diagram is drawn, with no error box |
 | Hidden marks | Follow the sequence diagram | The `grading` layer decides, and no hidden mark reaches the browser |
 | Instructor who also grades | Follow the same path for an instructor | They are also blocked until they submit (BR-1) |
 | Change history | Find how a mark change is saved | The mark and its history entry are saved together (NFR-4) |
@@ -82,10 +79,18 @@ Mistakes the agent is likely to make:
 
 ## 7. Hand back
 
-- [ ] Your corrections are on branch `design/architecture`, in small commits
 - [ ] You ran every check in section 5 yourself
-- [ ] You completed the entry for this task in `docs/ai-log.md`, including what the first version got wrong
-- [ ] You wrote your row in `docs/contributions/m2.md`, saying only what you really did
-- [ ] You reviewed the pull request on GitHub: your check results in a comment, then **Approve** or **Request changes**
-- [ ] Nam has looked at your corrections
-- [ ] You told Nam it is ready, and what is unfinished or uncertain
+- [ ] You wrote a comment on [pull request 5](https://github.com/phnam05/vingrade/pull/5), using the form below
+- [ ] You told Nam it is ready
+
+The pull request is already merged, but you can still comment on it. Write in English or Vietnamese:
+
+```text
+Task and part:
+What I checked:
+What I found (quote the text, say what is wrong, suggest a fix):
+What I am not sure about:
+AI I used, and what it got wrong (or "none"):
+```
+
+Found nothing wrong? That is a valid result. Say exactly what you checked. Nam uses your comment for the contribution statement and the AI log, so write only what you really did.

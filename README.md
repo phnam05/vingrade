@@ -4,42 +4,56 @@ A web app for courses where several graders mark the same student presentation. 
 
 COMP5320 Advanced Software Engineering, team project, Track A.
 
-## What to do
+## What to do now
 
-| Who | First: review M1, by Thu Dec 31 | Then |
-|---|---|---|
-| Long | [Task 01](tasks/01-review-m1.md), your part | [Task 02: check the architecture and UML](tasks/02-architecture.md), by Sat Jan 2. First version: [pull request 5](https://github.com/phnam05/vingrade/pull/5) |
-| Kiên | [Task 01](tasks/01-review-m1.md), your part | [Task 03: check the skeleton and CI](tasks/03-skeleton-and-ci.md), by Sat Jan 2. First version: [pull request 4](https://github.com/phnam05/vingrade/pull/4) |
-| Huy | [Task 01](tasks/01-review-m1.md), your part | [Task 04: complete the test strategy](tasks/04-test-strategy.md), by Sat Jan 2. First version: [pull request 6](https://github.com/phnam05/vingrade/pull/6) |
-| Duy Anh | [Task 01](tasks/01-review-m1.md), your part | [Task 05: complete the milestone report](tasks/05-milestone-report.md), by Sun Jan 3. First version: [pull request 7](https://github.com/phnam05/vingrade/pull/7) |
+**By Sat Jan 2, 23:59: review your two parts.** Everything for the January 4 deadline is written and merged, but no teammate has checked it yet.
 
-All deadlines are at 23:59. Tasks 02 to 05 have a first version on their own branch, which you check and complete. Open the pull request and click **Files changed** to read it. Each task file says what to make, how to make it, how to check that it is right, and how to hand it back. New to the project? Read [the project guide](docs/project-guide.md) first (5 minutes).
+| Who | First: your part of M1 | Then: your part of M2 | Comment on M2 here |
+|---|---|---|---|
+| Long | [Task 01](tasks/01-review-m1.md): sections 3 and 4, US-04, US-05 | [Task 02](tasks/02-architecture.md): [architecture](docs/design/architecture.md) | [Pull request 5](https://github.com/phnam05/vingrade/pull/5) |
+| Kiên | [Task 01](tasks/01-review-m1.md): sections 5 and 7, US-01, US-02, US-18 | [Task 03](tasks/03-skeleton-and-ci.md): run the app and the checks | [Pull request 4](https://github.com/phnam05/vingrade/pull/4) |
+| Huy | [Task 01](tasks/01-review-m1.md): US-06 to US-12, US-17 | [Task 04](tasks/04-test-strategy.md): [test strategy](docs/design/test-strategy.md) | [Pull request 6](https://github.com/phnam05/vingrade/pull/6) |
+| Duy Anh | [Task 01](tasks/01-review-m1.md): sections 1, 2 and 8, US-13, US-19, US-20 | [Task 05](tasks/05-milestone-report.md): [report](docs/report-m1-m2.md) | [Pull request 7](https://github.com/phnam05/vingrade/pull/7) |
+
+1. Read your part of [the requirements](docs/requirements/requirements.md) yourself, then follow task 01. Comment on [pull request 7](https://github.com/phnam05/vingrade/pull/7).
+2. Do your M2 task. Comment on the pull request in the last column.
+3. In each comment, say what you checked, what you found and how to fix it. Finding nothing is fine if you say what you checked.
+4. Message Nam.
+
+Your comments are your contribution to M1 and M2. On Jan 3, Nam updates the documents and the contribution statements from them.
+
+**Not now:** pull requests 9 to 21 are the app's features, for January 11 and later. Start on them after January 4.
+
+New to the project? Read [the project guide](docs/project-guide.md) first (5 minutes).
 
 ## Working with your AI agent
 
-1. Accept the GitHub invitation (check your email). You can read everything before that, but you can't hand work back.
-2. Paste this into your coding agent, with your own name and task number:
+1. You can read everything and comment with any GitHub account. To change files, you also need to accept the GitHub invitation (check your email).
+2. Read your part yourself first. The professor can ask anyone about any part.
+3. Paste this into your coding agent, with your own name and task number:
 
    > Clone https://github.com/phnam05/vingrade, read AGENTS.md, and help me with task 01. My name is Long. Explain the task to me in simple words first, then show me your plan. Don't change anything until I approve it.
 
-3. When it is finished, run the checks in section 5 of your task yourself.
-4. Tell your agent: "Commit my work on the branch named in the task, push it and open a pull request with my check results." Then message Nam.
+4. Run the checks in section 5 of your task yourself.
+5. Write your comment on the pull request in your own words. Then message Nam.
 
-**Not using a coding agent?** For tasks 01, 02, 04 and 05, give any AI chat your task file, `AGENTS.md` and the context files the task lists. Then send your result to Nam in the group chat. Task 03 needs a coding agent or your own terminal.
+**Not using a coding agent?** For tasks 01, 02, 04 and 05, give any AI chat your task file, `AGENTS.md` and the context files the task lists. Then comment on the pull request. Task 03 needs a coding agent or your own terminal.
 
-## How a task goes from start to finish
+## If you change files
+
+For the January 2 reviews, a comment is enough. Use these steps when you want to correct something yourself:
 
 ```bash
 git switch main
 git pull
-git switch -c <branch name from your task>   # tasks 02 to 05: leave out -c, the branch exists
+git switch -c <branch name from your task>
 # work in small steps, and commit after each one
 git add <files>
 git commit -m "Say what changed"
 git push -u origin <branch name>
 ```
 
-For task 01, open a pull request on GitHub. For tasks 02 to 05 it is already open. Paste in your check results, and ask the reviewer named in the task. **Never push to `main`.** Merge only after the reviewer approves.
+Open a pull request on GitHub, paste in your check results, and ask the reviewer named in the task. **Never push to `main`.** Merge only after the reviewer approves.
 
 Everyone adds to `docs/ai-log.md` and the files in `docs/contributions/`, so Git may report a conflict there. Keep both people's text, and never delete someone else's entry.
 

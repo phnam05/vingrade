@@ -45,10 +45,7 @@ A lead makes sure the area gets done. Everyone writes and reviews code.
 
 | When | Work | Who |
 |---|---|---|
-| By Dec 31 | Review M1 (task 01) | All |
-| By Jan 2 | Architecture and UML (task 02) | Long |
-| By Jan 2 | Project skeleton and CI (task 03) | Kiên |
-| By Jan 2 | Test strategy (task 04) | Huy |
-| Jan 2 to 3 | Sign-in, the first small feature | Nam, Long |
-| By Jan 3 | Milestone report (task 05) | Duy Anh |
-| Jan 4 | Everyone checks, then tag and submit | Nam |
+| Dec 30 (done) | First versions of M1 and M2 merged | Nam |
+| By Jan 2 | Review M1 (task 01) and your own part of M2 (tasks 02 to 05) | Long, Kiên, Huy, Duy Anh |
+| Jan 3 | Make the accepted corrections; update the report and the contribution statements | Nam |
+| Jan 4 | Submit | Nam |

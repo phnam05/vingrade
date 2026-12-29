@@ -2,7 +2,7 @@
 
 | For | Deadline | Reviewer | Milestone |
 |---|---|---|---|
-| Long, Huy, Kiên, Duy Anh | Thu Dec 31, 23:59 | Nam | M1 |
+| Long, Huy, Kiên, Duy Anh | Sat Jan 2, 23:59 | Nam | M1 |
 
 ## 1. Goal
 
@@ -27,8 +27,9 @@ Find real problems in our requirements before we build from them. You also learn
 1. Read your part yourself **before** using AI. Write down anything confusing.
 2. Paste the prompt below into your agent.
 3. Decide for each finding whether it is a real problem. Reject weak ones, and note why.
-4. Fix clear mistakes in your part only. If a fix changes what the app does, write it as a question in the pull request instead.
-5. Fill in your row in `docs/contributions/m1.md`.
+4. Write your findings in a comment on [pull request 7](https://github.com/phnam05/vingrade/pull/7), as section 7 shows. If a fix would change what the app does, write it as a question.
+
+**Want to correct it yourself?** You need the GitHub invitation for this. Start a new branch from `main` with the branch name in the table above, make your corrections, and open a new pull request. Otherwise your comment is enough, and Nam makes the change.
 
 ```text
 Read AGENTS.md and docs/requirements/requirements.md. I am reviewing this part: <your part>.
@@ -41,8 +42,8 @@ Separate definite mistakes from matters of opinion. If something is fine, do not
 
 ## 4. Limits
 
-- Change only your part, plus your contribution row and the AI log.
-- Do not change IDs, priorities or the project's scope. Propose it in the pull request.
+- If you change files, change only your part and the AI log.
+- Do not change IDs, priorities or the project's scope. Propose it in your comment.
 - Already decided: students do not sign in; export is a Must; the caution sign and change-history page are Shoulds; Canvas files and the timer are Musts; AI feedback drafts are a Must; the AI class summary and rubric suggestion are Shoulds; the AI never gives marks.
 
 ## 5. Check the result
@@ -50,7 +51,7 @@ Separate definite mistakes from matters of opinion. If something is fine, do not
 | Check | How | Expected result |
 |---|---|---|
 | Findings are real | Find each quoted text in the file yourself | The quote exists, and the problem is really there |
-| Only your part changed | `git diff main` | No changes outside your part, contribution row and log |
+| Only your part changed (if you changed files) | `git diff main` | No changes outside your part, contribution row and log |
 | IDs are intact | Look for changed BR, FR, NFR or US numbers in the diff | None |
 | Scenarios still work | Read each edited scenario aloud | It has Given, When and Then, and one clear result |
 
@@ -69,8 +70,18 @@ If you find no real mistakes, that is a valid result. Say what you checked.
 
 ## 7. Hand back
 
-- [ ] Work is on branch `review/m1-<name>`, in small commits
 - [ ] You ran every check in section 5 yourself
-- [ ] You added an entry to `docs/ai-log.md`, including what the agent got wrong
-- [ ] You opened a pull request, pasted in your check results, and asked Nam to review
-- [ ] You told Nam it is ready, and what is unfinished or uncertain
+- [ ] You wrote a comment on [pull request 7](https://github.com/phnam05/vingrade/pull/7), using the form below
+- [ ] You told Nam it is ready
+
+The pull request is already merged, but you can still comment on it. Write in English or Vietnamese:
+
+```text
+Task and part:
+What I checked:
+What I found (quote the text, say what is wrong, suggest a fix):
+What I am not sure about:
+AI I used, and what it got wrong (or "none"):
+```
+
+Found nothing wrong? That is a valid result. Say exactly what you checked. Nam uses your comment for the contribution statement and the AI log, so write only what you really did.
