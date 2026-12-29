@@ -328,14 +328,18 @@ def test_who_may_finalise_and_reopen(setup: Setup, group: Group) -> None:
     assert [reopen(setup, group, who) for who in people] == [401, 404, 404, 403, 303]
 
 
-def test_an_instructor_who_marks_may_reopen_without_seeing_marks(
+def test_an_instructor_who_marks_sees_the_final_mark_but_no_graders_marks(
     setup: Setup, group: Group
 ) -> None:
     finalise(setup, group)
     mai = setup.as_("mai")
     mai.post(f"/sessions/{setup.session.id}/graders", data={"email": setup.mai.email})
 
-    assert shown_mark(setup, group) is None
+    # M1 section 3: every instructor may see and export final marks.
+    assert shown_mark(setup, group) == "7.5"
+    page = mai.get(f"/groups/{group.id}").text
+    assert "2 marks have been submitted" in page
+    assert "Duc" not in page and "Lan" not in page
     assert reopen(setup, group) == 303
 
 
