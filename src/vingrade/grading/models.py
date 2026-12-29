@@ -168,6 +168,8 @@ class Mark:
 class Action(StrEnum):
     SUBMITTED = "submitted"
     REVISED = "revised"
+    FINALISED = "finalised"
+    REOPENED = "reopened"
 
 
 type Values = dict[str, object]
@@ -184,4 +186,32 @@ class HistoryEntry:
     old_values: Values | None
     new_values: Values
     reason: str = ""
+    id: UUID = field(default_factory=uuid4)
+
+
+class ResultState(StrEnum):
+    GRADING = "grading"
+    FINALISED = "finalised"
+
+
+@dataclass(eq=False)
+class FinalScore:
+    criterion_id: UUID
+    points: Decimal
+    id: UUID = field(default_factory=uuid4)
+
+
+@dataclass(eq=False)
+class Result:
+    """The official result of a group (BR-6). It never changes what the graders gave.
+
+    `scores` is empty when the instructor accepted the average. The average is then calculated
+    from the marks, which cannot change while the group is finalised.
+    """
+
+    group_id: UUID
+    state: ResultState = ResultState.GRADING
+    final_comment: str = ""
+    change_reason: str = ""
+    scores: list[FinalScore] = field(default_factory=list)
     id: UUID = field(default_factory=uuid4)

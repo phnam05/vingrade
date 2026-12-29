@@ -186,6 +186,8 @@ def save_mark(
     access, group = group_access(uow, user, group_id)  # look again after waiting
     if not access.is_assigned:
         raise NotAllowedError("You are not a grader in this session.")
+    if uow.results.is_finalised(group_id):
+        raise RuleError("This group is finalised. Ask the instructor to reopen it.")
     criteria = uow.rubrics.criteria(access.session.id)
     if not criteria:
         raise RuleError("There is no rubric yet. Ask the instructor to add one.")

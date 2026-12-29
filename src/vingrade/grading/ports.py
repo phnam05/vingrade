@@ -17,6 +17,8 @@ from vingrade.grading.models import (
     Mark,
     MarkState,
     Membership,
+    Result,
+    ResultState,
     SignIn,
     User,
 )
@@ -172,6 +174,18 @@ class Marks(Protocol):
         ...
 
 
+class Results(Protocol):
+    def add(self, result: Result) -> None: ...
+
+    def result(self, group_id: UUID) -> Result | None: ...
+
+    def is_finalised(self, group_id: UUID) -> bool: ...
+
+    def states(self, session_id: UUID) -> dict[UUID, ResultState]:
+        """The state of each group that has a result."""
+        ...
+
+
 class History(Protocol):
     """There is no function to change or delete an entry, on purpose (US-11)."""
 
@@ -201,9 +215,14 @@ class UnitOfWork(Protocol):
     def marks(self) -> Marks: ...
 
     @property
+    def results(self) -> Results: ...
+
+    @property
     def history(self) -> History: ...
 
     def commit(self) -> None: ...
+
+    def rollback(self) -> None: ...
 
     def __enter__(self) -> Self: ...
 

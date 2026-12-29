@@ -123,6 +123,8 @@ def merge_groups(uow: UnitOfWork, actor: User, group_id: UUID, into_id: UUID) ->
 def add_student(uow: UnitOfWork, actor: User, group_id: UUID, name: str, school_id: str) -> None:
     """Add a late student. They get the same mark as the rest of the group (BR-8)."""
     _, group = group_setup(uow, actor, group_id)
+    if uow.results.is_finalised(group_id):
+        raise RuleError(f"{group.name} is finalised. Reopen it before adding a student.")
     name, school_id = clean_name(name, "student's name"), " ".join(school_id.split())
     if len(school_id) > 100:
         raise RuleError("The student ID is too long.")
