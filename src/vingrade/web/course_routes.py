@@ -55,6 +55,7 @@ def session_page(request: Request, session_id: UUID, uow: Uow, user: CurrentUser
         access=access,
         graders=graders,
         groups=groups,
+        states=uow.results.states(session_id),
         counts=uow.marks.counts_in_session(session_id),
         own=uow.marks.own_states(session_id, user.id) if access.is_assigned else {},
     )

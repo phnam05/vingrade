@@ -9,13 +9,15 @@
   <span>{% if view.previous %}<a href="/groups/{{ view.previous.id }}">← {{ view.previous.name }}</a>{% endif %}</span>
   <span>{% if view.next %}Next: <a href="/groups/{{ view.next.id }}">{{ view.next.name }} →</a>{% else %}This is the last group{% endif %}</span>
 </nav>
-<h1>{{ group.name }}{% if mark %} <span class="badge {{ 'ok' if mark.state == 'submitted' else 'warn' }}" id="state">{{ mark.state }}</span>{% endif %}</h1>
+<h1>{{ group.name }}{% if mark %} <span class="badge {{ 'ok' if mark.state == 'submitted' else 'warn' }}" id="state">{{ mark.state }}</span>{% endif %}{% if finalised %} <span class="badge final">finalised</span>{% endif %}</h1>
 <p class="muted">{{ group.students|map(attribute="name")|join(" · ") }}</p>
 
 {% if access.is_assigned %}
 {% if not view.criteria %}<p>There is no rubric yet.</p>{% else %}
+{% if finalised %}<p class="notice">This group is finalised, so marks can no longer change.</p>{% endif %}
 <form method="post" action="/groups/{{ group.id }}/mark" class="card" id="mark" data-submitted="{{ 'yes' if mark and mark.state == 'submitted' else 'no' }}">
   <input type="hidden" name="grader" value="{{ user.id }}">
+  <fieldset class="bare" {{ "disabled" if finalised }}>
   {% for criterion in view.criteria %}
   {% set score = (mark.scores|selectattr("criterion_id", "equalto", criterion.id)|first) if mark else none %}
   <fieldset class="criterion">
@@ -37,7 +39,8 @@
     <noscript><button class="btn">Save</button></noscript>
     <button class="btn primary" name="submit" value="yes" id="submit" {{ "hidden" if mark and mark.state == "submitted" }}>Submit</button>
   </div>
-  <p class="muted">{% if mark and mark.state == "submitted" %}You can still change your mark. Every change is saved at once and recorded.{% else %}Your draft is saved by itself and only you can see it. After submitting, you can change your mark but not withdraw it.{% endif %}</p>
+  </fieldset>
+  {% if not finalised %}<p class="muted">{% if mark and mark.state == "submitted" %}You can still change your mark. Every change is saved at once and recorded.{% else %}Your draft is saved by itself and only you can see it. After submitting, you can change your mark but not withdraw it.{% endif %}</p>{% endif %}
 </form>
 {% endif %}
 {% endif %}
@@ -68,6 +71,55 @@
   </ul>
   {% endfor %}
   {% else %}<p>No marks have been submitted yet.</p>{% endif %}
+</section>
+{% endif %}
+
+{% if finalised and final %}
+<section class="card" id="result">
+  <h2>Final mark: <span id="final-mark">{{ final.total|rounded }}</span> / {{ view.criteria|sum(attribute="max_points")|points }}</h2>
+  <p>{% for criterion in view.criteria %}{{ criterion.name }} {{ final.scores[criterion.id]|rounded }}{{ " · " if not loop.last }}{% endfor %}</p>
+  {% if result.change_reason %}<p class="muted">Differs from the average: {{ result.change_reason }}</p>{% endif %}
+  <p class="comment">{{ result.final_comment }}</p>
+</section>
+{% endif %}
+
+{% if access.is_instructor and finalised %}
+<section class="card">
+  <h2>Reopen</h2>
+  <form method="post" action="/groups/{{ group.id }}/reopen" class="row">
+    <label class="grow">Reason <input name="reason" maxlength="1000" required></label>
+    <button class="btn danger">Reopen for grading</button>
+  </form>
+</section>
+{% elif access.is_instructor and view.summary and view.summary.marks %}
+<section class="card" id="result">
+  <h2>Finalise</h2>
+  {% if missing %}<p class="caution">Not submitted yet: {{ missing|map(attribute="name")|join(", ") }}.</p>{% endif %}
+  <form method="post" action="/groups/{{ group.id }}/finalise">
+    <input type="hidden" name="seen" value="{{ seen }}">
+    {% set own = typed.get("basis") == "own" %}
+    <fieldset class="bare">
+      <legend>Final mark</legend>
+      <label class="choice"><input type="radio" name="basis" value="average" {{ "checked" if not own }}>Use the average: {{ view.summary.average|rounded }}</label>
+      <label class="choice"><input type="radio" name="basis" value="own" {{ "checked" if own }}>Enter other scores</label>
+    </fieldset>
+    <div class="own">
+      <div class="row">
+        {% for criterion in view.criteria %}
+        <label class="points">{{ criterion.name }} / {{ criterion.max_points|points }} <input name="final-{{ criterion.id }}" inputmode="decimal" value="{{ typed.get('final-' ~ criterion.id, view.summary.criterion_averages[criterion.id]|rounded) }}"></label>
+        {% endfor %}
+      </div>
+      <label>Reason for the difference <input name="reason" maxlength="1000" value="{{ typed.get('reason', '') }}"></label>
+    </div>
+    <label>Final comment for the students <textarea name="comment" rows="6" maxlength="10000">
+{{ typed.get("comment", result.final_comment if result else "") }}</textarea></label>
+    {% if confirm %}
+    <input type="hidden" name="confirmed" value="yes">
+    <button class="btn primary">Finalise without them</button> <a class="btn" href="/groups/{{ group.id }}">Cancel</a>
+    {% else %}
+    <button class="btn primary">Finalise</button>
+    {% endif %}
+  </form>
 </section>
 {% endif %}
 {% endblock %}

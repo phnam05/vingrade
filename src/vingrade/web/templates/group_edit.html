@@ -20,7 +20,8 @@
     {% endfor %}
     </tbody>
   </table>
-  <form method="post" action="/groups/{{ group.id }}/students" class="row">
+  {% if finalised %}<p class="muted">To add a student, reopen the group first.</p>{% endif %}
+  <form method="post" action="/groups/{{ group.id }}/students" class="row" {{ "hidden" if finalised }}>
     <label>New student <input name="name" maxlength="200" required></label>
     <label>Student ID (optional) <input name="school_id" maxlength="100"></label>
     <button class="btn">Add student</button>

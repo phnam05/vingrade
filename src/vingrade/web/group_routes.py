@@ -68,7 +68,7 @@ def edit_page(request: Request, group_id: UUID, uow: Uow, user: CurrentUser) -> 
     others = [g for g in uow.groups.groups_of(access.session.id) if g is not group]
     marked = uow.marks.any_for_group(group_id)
     values: dict[str, Any] = {"access": access, "group": group, "others": others, "marked": marked}
-    return page(request, "group_edit.html", **values)
+    return page(request, "group_edit.html", **values, finalised=uow.results.is_finalised(group_id))
 
 
 @router.post("/groups/{group_id}/edit")
