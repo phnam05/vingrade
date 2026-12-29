@@ -8,7 +8,15 @@ from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.orm import Session
 
 from vingrade.data import tables as t
-from vingrade.grading.models import AccountLink, Course, Membership, SignIn, User
+from vingrade.grading.models import (
+    AccountLink,
+    Course,
+    GraderAssignment,
+    GradingSession,
+    Membership,
+    SignIn,
+    User,
+)
 
 
 class SqlAccounts:
@@ -117,4 +125,58 @@ class SqlCourses:
     def memberships_of(self, user_id: UUID) -> Sequence[Membership]:
         return self._session.scalars(
             select(Membership).where(t.memberships.c.user_id == user_id)
+        ).all()
+
+    def delete_membership(self, membership: Membership) -> None:
+        self._session.delete(membership)
+
+    def add_session(self, session: GradingSession) -> None:
+        self._session.add(session)
+        self._session.flush()
+
+    def session(self, session_id: UUID) -> GradingSession | None:
+        return self._session.get(GradingSession, session_id)
+
+    def lock_session(self, session_id: UUID, *, shared: bool = False) -> None:
+        self._session.scalar(
+            select(GradingSession)
+            .where(t.sessions.c.id == session_id)
+            .with_for_update(read=shared)
+            .execution_options(populate_existing=True)
+        )
+
+    def sessions_of(self, course_id: UUID) -> Sequence[GradingSession]:
+        return self._session.scalars(
+            select(GradingSession)
+            .where(t.sessions.c.course_id == course_id)
+            .order_by(t.sessions.c.name)
+        ).all()
+
+    def assignments_in(self, course_id: UUID, user_id: UUID) -> Sequence[GraderAssignment]:
+        return self._session.scalars(
+            select(GraderAssignment)
+            .join(t.sessions, t.sessions.c.id == t.grader_assignments.c.session_id)
+            .where(t.sessions.c.course_id == course_id, t.grader_assignments.c.user_id == user_id)
+        ).all()
+
+    def assignment(self, session_id: UUID, user_id: UUID) -> GraderAssignment | None:
+        table = t.grader_assignments
+        return self._session.scalar(
+            select(GraderAssignment).where(
+                table.c.session_id == session_id, table.c.user_id == user_id
+            )
+        )
+
+    def add_assignment(self, assignment: GraderAssignment) -> None:
+        self._session.add(assignment)
+
+    def delete_assignment(self, assignment: GraderAssignment) -> None:
+        self._session.delete(assignment)
+
+    def graders_of(self, session_id: UUID) -> Sequence[User]:
+        return self._session.scalars(
+            select(User)
+            .join(t.grader_assignments, t.grader_assignments.c.user_id == t.users.c.id)
+            .where(t.grader_assignments.c.session_id == session_id)
+            .order_by(t.users.c.name, t.users.c.email)
         ).all()
