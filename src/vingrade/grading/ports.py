@@ -10,6 +10,7 @@ from vingrade.grading.models import (
     AccountLink,
     Course,
     Criterion,
+    FeedbackDraft,
     GraderAssignment,
     GradingSession,
     Group,
@@ -17,8 +18,10 @@ from vingrade.grading.models import (
     Mark,
     MarkState,
     Membership,
+    Note,
     Result,
     ResultState,
+    Sentence,
     SignIn,
     User,
 )
@@ -204,6 +207,24 @@ class History(Protocol):
         ...
 
 
+class Drafts(Protocol):
+    def add(self, draft: FeedbackDraft) -> None: ...
+
+    def waiting(self, group_id: UUID) -> FeedbackDraft | None: ...
+
+    def delete(self, draft: FeedbackDraft) -> None: ...
+
+
+class Assistant(Protocol):
+    """An LLM. It only writes texts (BR-12). Raises AiUnavailableError without a usable answer."""
+
+    def draft_feedback(
+        self, criteria: Sequence[Criterion], notes: Sequence[Note]
+    ) -> list[Sentence]:
+        """Sentences may point to notes that do not exist. The caller must check this."""
+        ...
+
+
 class UnitOfWork(Protocol):
     """One database transaction. Everything is saved by `commit`, or nothing is."""
 
@@ -227,6 +248,9 @@ class UnitOfWork(Protocol):
 
     @property
     def history(self) -> History: ...
+
+    @property
+    def drafts(self) -> Drafts: ...
 
     def commit(self) -> None: ...
 

@@ -177,6 +177,8 @@ def finalise(
     if given.seen is not None and given.seen != version_of(summary):
         raise RuleError("The marks changed while this page was open. Look at them again first.")
 
+    if not given.comment.strip() and uow.drafts.waiting(group_id):
+        raise RuleError("Approve the feedback draft, or write your own comment.")
     result.final_comment = clean_comment(given.comment)
     changed: dict[UUID, Decimal] = {}
     result.change_reason = ""
