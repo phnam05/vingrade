@@ -1,0 +1,60 @@
+/* Colours, cards, badges and level buttons come from Nam's grading prototype.
+   Greys and borders are darker than there, to meet WCAG 2.2 AA contrast. */
+:root {
+  --bg: #f6f7f9; --panel: #fff; --ink: #1d2430; --muted: #5a6271; --line: #e3e6eb; --edge: #858d9b;
+  --accent: #2f5bea; --accent-soft: #e8eefe; --ok: #0d6e3b; --ok-soft: #e3f5ea;
+  --warn: #92400e; --warn-soft: #fef3e2; --bad: #b01f1f; --bad-soft: #fde8e8;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.45; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: var(--panel); padding: 8px; z-index: 9; }
+
+header { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding: 10px 20px;
+  background: var(--panel); border-bottom: 1px solid var(--line); }
+header nav { flex: 1; }
+.brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+main { max-width: 1100px; margin: 0 auto; padding: 22px 20px 60px; }
+h1 { font-size: 22px; margin: 0 0 12px; }
+h2 { font-size: 17px; margin: 0 0 10px; }
+.muted { color: var(--muted); }
+.plain { list-style: none; padding: 0; margin: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 18px 20px; margin-bottom: 16px; }
+.narrow { max-width: 400px; margin: 8vh auto; }
+.row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+
+label { display: block; margin-bottom: 10px; font-weight: 600; }
+.row label { margin: 0; }
+input, textarea, select { display: block; width: 100%; margin-top: 4px; padding: 8px 10px;
+  border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); font-weight: 400; }
+input[type=checkbox], input[type=radio] { display: inline; width: auto; margin: 0 6px 0 0; }
+textarea { resize: vertical; }
+.btn { display: inline-block; border: 1px solid var(--edge); background: var(--panel); color: var(--ink);
+  border-radius: 8px; padding: 7px 14px; text-decoration: none; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.danger { color: var(--bad); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--bg);
+  color: var(--muted); white-space: nowrap; }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.final { background: var(--accent-soft); color: #2447bd; }
+.notice { padding: 10px 14px; border-radius: 8px; background: var(--ok-soft); color: var(--ok); }
+.problems { padding: 10px 14px; border-radius: 8px; background: var(--bad-soft); color: var(--bad);
+  margin-bottom: 14px; }
+.problems ul { margin: 0; padding-left: 18px; }
+
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font-size: 13px; color: var(--muted); }
+.num { text-align: right; }
+.scroll { overflow-x: auto; }

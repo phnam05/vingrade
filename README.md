@@ -8,12 +8,12 @@ COMP5320 Advanced Software Engineering, team project, Track A.
 
 | Who | First: review M1, by Thu Dec 31 | Then |
 |---|---|---|
-| Long | [Task 01](tasks/01-review-m1.md), your part | [Task 02: check the architecture and UML](tasks/02-architecture.md), by Sat Jan 2 |
-| Kiên | [Task 01](tasks/01-review-m1.md), your part | [Task 03: check the skeleton and CI](tasks/03-skeleton-and-ci.md), by Sat Jan 2 |
-| Huy | [Task 01](tasks/01-review-m1.md), your part | [Task 04: complete the test strategy](tasks/04-test-strategy.md), by Sat Jan 2 |
-| Duy Anh | [Task 01](tasks/01-review-m1.md), your part | [Task 05: complete the milestone report](tasks/05-milestone-report.md), by Sun Jan 3 |
+| Long | [Task 01](tasks/01-review-m1.md), your part | [Task 02: check the architecture and UML](tasks/02-architecture.md), by Sat Jan 2. First version: [pull request 5](https://github.com/phnam05/vingrade/pull/5) |
+| Kiên | [Task 01](tasks/01-review-m1.md), your part | [Task 03: check the skeleton and CI](tasks/03-skeleton-and-ci.md), by Sat Jan 2. First version: [pull request 4](https://github.com/phnam05/vingrade/pull/4) |
+| Huy | [Task 01](tasks/01-review-m1.md), your part | [Task 04: complete the test strategy](tasks/04-test-strategy.md), by Sat Jan 2. First version: [pull request 6](https://github.com/phnam05/vingrade/pull/6) |
+| Duy Anh | [Task 01](tasks/01-review-m1.md), your part | [Task 05: complete the milestone report](tasks/05-milestone-report.md), by Sun Jan 3. First version: [pull request 7](https://github.com/phnam05/vingrade/pull/7) |
 
-All deadlines are at 23:59. Tasks 02 to 05 have a first version on their own branch, which you check and complete. Each task file says what to make, how to make it, how to check that it is right, and how to hand it back. New to the project? Read [the project guide](docs/project-guide.md) first (5 minutes).
+All deadlines are at 23:59. Tasks 02 to 05 have a first version on their own branch, which you check and complete. Open the pull request and click **Files changed** to read it. Each task file says what to make, how to make it, how to check that it is right, and how to hand it back. New to the project? Read [the project guide](docs/project-guide.md) first (5 minutes).
 
 ## Working with your AI agent
 
@@ -45,24 +45,39 @@ Everyone adds to `docs/ai-log.md` and the files in `docs/contributions/`, so Git
 
 ## Running the app
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python version for you.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python version and a private PostgreSQL for you, so you need no Docker and no database of your own.
 
 ```bash
 uv sync --locked
-uv run uvicorn vingrade.web.app:app --reload
+uv run vingrade dev
 ```
 
-Then open <http://127.0.0.1:8000/health>. You should see `{"status":"ok"}`. Press Ctrl+C to stop.
+Open <http://127.0.0.1:8000>. Press Ctrl+C to stop. The database is kept in the folder `.devdb`; delete that folder to start again with an empty one.
+
+There is no public registration. In a second terminal, create an instructor and open the link that it prints:
+
+```bash
+uv run vingrade create-instructor mai@example.com "Mai Tran"
+```
+
+Someone lost their password and has no instructor to ask? `uv run vingrade reset-link mai@example.com`.
+
+| Setting (environment variable) | Meaning |
+|---|---|
+| `DATABASE_URL` | Address of a PostgreSQL database. Without it, the private one is used |
+| `VINGRADE_PUBLIC_URL` | Address people use, for links that are copied |
+| `VINGRADE_SECURE_COOKIES` | `0` allows signing in without HTTPS. For local use only |
 
 ## Checking your code
 
-Run these before you push. GitHub runs the same commands on every pull request.
+Run these before you push. GitHub runs the first four on every pull request. The last one checks that every branch of the rules is tested (NFR-10); run it yourself until it is added to CI.
 
 ```bash
 uv run ruff check .
 uv run ruff format --check .
 uv run mypy src
 uv run pytest --cov=vingrade --cov-fail-under=80
+uv run coverage report --include="*/grading/*" --fail-under=100
 ```
 
 To correct the formatting automatically, run `uv run ruff format .`

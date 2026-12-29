@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<h1>Courses</h1>
+{% if courses %}
+<ul class="plain">
+  {% for course, membership in courses %}
+  <li class="card">{{ course.name }} <span class="badge">{{ membership.role }}</span></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>You are not in a course yet.</p>
+{% endif %}
+{% endblock %}

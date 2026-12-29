@@ -1,5 +1,7 @@
 # AI usage and verification log
 
+What people decided and corrected is in the [decision log](decision-log.md).
+
 Add one entry for each task done with an AI agent, on the same day. Record what really happened; mistakes you caught are useful evidence. No passwords or personal data.
 
 Copy this for each entry:
@@ -174,3 +176,42 @@ Copy this for each entry:
 | What was wrong | Nothing found yet. Found by the teammate: TO DO (Duy Anh) |
 | How the instructions were refined | Not needed yet. |
 | Commit or pull request | [Pull request 7](https://github.com/phnam05/vingrade/pull/7) |
+
+## 2026-12-29: M1 version 1.3 and the design questions
+
+| Field | Record |
+|---|---|
+| Person | Nam |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | Settle the open questions from tasks 02 and 04, and update M1, the architecture, the test strategy and the report to match |
+| What was generated | BR-15 and four scenarios added; BR-1, BR-10, FR-3, NFR-12 and section 8 changed. The decision log was created from Nam's messages in the saved Claude Code conversations |
+| How it was checked | Nam answered the questions and approved the changes before they were made. The agent checked by script that IDs are unique and counted the scenarios. No teammate has reviewed the changes yet |
+| What was wrong | The agent had put the 90% target of NFR-12 into M1 without asking Nam clearly. It proposed blocking people from rejoining as graders, which Nam rejected. It presented the timer as an open question, although the prototype already answered it. M1 did not say that graders can be changed during a session |
+| How the instructions were refined | "Panel" was replaced with plain words. Corrections and decisions by a person now go in the decision log (`AGENTS.md`, rule 10) |
+| Commit or pull request | The commit that added this entry, and pull requests [5](https://github.com/phnam05/vingrade/pull/5), [6](https://github.com/phnam05/vingrade/pull/6) and [7](https://github.com/phnam05/vingrade/pull/7) |
+
+## 2026-12-29: second check of the architecture, and proof that CI can fail
+
+| Field | Record |
+|---|---|
+| Person | Nam |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | Explain the architecture in simple words, and do as much of the remaining M2 work as possible |
+| What was generated | Corrections to sections 3 and 5 of the architecture, two CI runs, and links to the first versions in the README |
+| How it was checked | The agent compared the architecture with M1. For CI, it broke a test on purpose: the pipeline failed at that test, and passed after the mistake was undone. Nam and the teammates have not checked the corrections yet |
+| What was wrong | The agent's first version let a removed grader who had already submitted see all marks, which contradicts BR-15. It also did not check that a group was still open when an AI draft was approved, so a finalised comment could change |
+| How the instructions were refined | The diagram now refuses graders who are not assigned to the session, and approval checks that the group is not finalised |
+| Commit or pull request | [Pull request 5](https://github.com/phnam05/vingrade/pull/5) and [pull request 8](https://github.com/phnam05/vingrade/pull/8) |
+
+## 2026-12-29: sign-in and accounts (US-01)
+
+| Field | Record |
+|---|---|
+| Person | Nam (first version), Kiên (check and corrections) |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | US-01, FR-1, FR-2, FR-17, FR-18 and NFR-2 from M1, the layers and patterns in the architecture, and PostgreSQL from a Python package |
+| What was generated | The rules, database tables and pages for accounts, two commands for the team, test setup with a real PostgreSQL, 48 tests, and a script that breaks a rule on purpose |
+| How it was checked | The agent ran all checks; 48 tests passed. It then broke ten rules on purpose, and a test noticed each one. It also activated an account, entered a wrong password, signed in and signed out in a real browser. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Kiên) |
+| What was wrong | M1 lets an instructor make a reset link for a grader, without a limit. With that, an instructor could add someone else's grader to their own course, reset the password and get into the other course. Found by the agent while writing the rule. The permission reviewer (next entry) then found that two requests at the same moment could leave two working links, or keep a sign-in with the old password after a reset; that nothing recorded who made a link; and that link secrets were written to the server's log. Found by the teammate: TO DO (Kiên) |
+| How the instructions were refined | The app refuses such a link when the person is an instructor or also works in a course of another instructor. The team can still make one with a command. Requests about one account now wait for each other, with a test for each case, and the maker and time of a link are kept |
+| Commit or pull request | [Pull request 9](https://github.com/phnam05/vingrade/pull/9) |

@@ -5,9 +5,18 @@ description = "Grading web app for courses where several graders mark the same p
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "alembic>=1.20.1",
+    "argon2-cffi>=25.1.0",
     "fastapi>=0.170.1",
+    "jinja2>=3.1.6",
+    "psycopg[binary]>=3.3.11",
+    "python-multipart>=0.0.37",
+    "sqlalchemy>=2.1.10",
     "uvicorn>=0.58.0",
 ]
+
+[project.scripts]
+vingrade = "vingrade.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
@@ -30,14 +39,26 @@ select = ["E", "W", "F", "I", "B", "UP", "S"]
 python_version = "3.12"
 strict = true
 
+[[tool.mypy.overrides]]
+module = "pixeltable_pgserver.*"
+ignore_missing_imports = true
+follow_imports = "skip"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--strict-markers --strict-config"
+
+[tool.coverage.run]
+branch = true
+# Database steps are checked by comparing the result with the tables.
+omit = ["*/migrations/*"]
 
 [dependency-groups]
 dev = [
     "httpx2>=2.18.4",
     "mypy>=2.5.0",
+    "pixeltable-pgserver>=0.7.2",
+    "playwright>=1.66.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",

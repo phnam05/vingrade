@@ -1,0 +1,77 @@
+"""What routes receive: a transaction, the time, and the signed-in user."""
+
+from collections.abc import Iterator
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import Depends, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.templating import Jinja2Templates
+
+from vingrade.data.database import SqlUnitOfWork
+from vingrade.grading import accounts
+from vingrade.grading.models import User
+from vingrade.grading.ports import PasswordHasher, UnitOfWork
+from vingrade.web.settings import Settings
+
+COOKIE = "vingrade_session"
+templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+
+
+class NotSignedInError(Exception):
+    """Nobody is signed in on this browser."""
+
+
+def get_uow(request: Request) -> Iterator[UnitOfWork]:
+    with SqlUnitOfWork(request.app.state.sessions) as uow:
+        yield uow
+
+
+def get_now(request: Request) -> datetime:
+    """Tests replace the clock through `app.state.clock`."""
+    now: datetime = request.app.state.clock()
+    return now
+
+
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def get_settings(request: Request) -> Settings:
+    settings: Settings = request.app.state.settings
+    return settings
+
+
+def get_hasher(request: Request) -> PasswordHasher:
+    hasher: PasswordHasher = request.app.state.hasher
+    return hasher
+
+
+Uow = Annotated[UnitOfWork, Depends(get_uow)]
+Now = Annotated[datetime, Depends(get_now)]
+AppSettings = Annotated[Settings, Depends(get_settings)]
+Hasher = Annotated[PasswordHasher, Depends(get_hasher)]
+
+
+def get_user(request: Request, uow: Uow, now: Now) -> User:
+    token = request.cookies.get(COOKIE)
+    user = accounts.signed_in_user(uow, token, now) if token else None
+    if user is None:
+        raise NotSignedInError
+    request.state.user = user
+    return user
+
+
+CurrentUser = Annotated[User, Depends(get_user)]
+
+
+def page(request: Request, name: str, status: int = 200, **values: object) -> HTMLResponse:
+    """Show a template. Every page can use `user`, which is empty when nobody is signed in."""
+    values.setdefault("user", getattr(request.state, "user", None))
+    return templates.TemplateResponse(request, name, values, status_code=status)
+
+
+def go(path: str) -> RedirectResponse:
+    """After a change, send the browser to a normal page, so reloading does not repeat it."""
+    return RedirectResponse(path, status_code=303)

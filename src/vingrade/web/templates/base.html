@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}VinGrade{% endblock %} · VinGrade</title>
+  <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <a class="brand" href="/">VinGrade</a>
+    <nav aria-label="Breadcrumb">{% block crumbs %}{% endblock %}</nav>
+    {% block tools %}{% endblock %}
+    {% if user %}
+    <span class="muted">{{ user.name }}</span>
+    <form method="post" action="/sign-out"><button class="btn">Sign out</button></form>
+    {% endif %}
+  </header>
+  <main id="main">
+    {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+    {% if problems %}
+    <div class="problems" role="alert">
+      {% if problems|length == 1 %}{{ problems[0] }}{% else %}
+      <ul>{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
