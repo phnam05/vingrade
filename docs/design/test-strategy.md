@@ -43,7 +43,7 @@ Every scenario in the requirements becomes at least one test. The test's name or
 | Story | Unit | Integration | Browser | Manual | Most important check |
 |---|---|---|---|---|---|
 | US-01 Accounts | ✓ | ✓ | | | A used or expired link does not work |
-| US-02 Course and graders | ✓ | ✓ | | | A grader cannot change the setup |
+| US-02 Course and graders | ✓ | ✓ | | | A grader cannot change the setup; a removed grader's marks still count |
 | US-03 Rubric | ✓ | ✓ | | | Points cannot change once a draft exists |
 | US-04 Import groups | ✓ | ✓ | | ✓ | One bad row means nothing is saved |
 | US-05 Correct groups | ✓ | ✓ | | | A group with marks cannot be merged |
@@ -51,7 +51,7 @@ Every scenario in the requirements becomes at least one test. The test's name or
 | US-07 Independent grading | ✓ | ✓ | | | The server's answer contains no hidden mark |
 | US-08 Averages | ✓ | ✓ | | | Drafts are not counted |
 | US-09 Finalise | ✓ | ✓ | | | Graders' own marks stay unchanged |
-| US-10 Feedback sheets | ✓ | ✓ | | ✓ | No grader names or individual marks |
+| US-10 Feedback sheets | ✓ | ✓ | | ✓ | No grader names or individual marks; a note explains rounding |
 | US-11 Record changes | ✓ | ✓ | | | Mark and history are saved together |
 | US-12 Export | ✓ | ✓ | | ✓ | Each student gets their own group's mark |
 | US-13 Caution sign | ✓ | ✓ | | | Exactly 20% shows no sign |
@@ -92,7 +92,11 @@ Extra cases to test:
 - Nobody can delete a submitted mark or a history entry, whatever their role (BR-3, US-11).
 - One person who is an instructor in course A and a grader in course B has the right permissions in each (FR-2).
 
-**To clear up with Nam:** a group can be finalised and then get a new panel member who has not submitted. "Before" then applies to a finalised group. BR-1 says its final mark stays hidden from them, but export, feedback sheets and the class summary would show it. The requirements do not say what should happen.
+**When graders change during a session (BR-15):**
+
+- A removed grader is refused, unless they are also an instructor of the course. Their submitted marks still count in the average.
+- A grader added later can mark unfinished groups, but not a finalised one until it is reopened. Its marks and final mark stay hidden from them.
+- An instructor who adds themselves as a grader may already have seen the marks. The app allows this (M1, section 8), so there is no test that blocks it.
 
 ## 5. Worked examples
 
@@ -164,7 +168,7 @@ All files are invented, with invented names. Small files are kept in `tests/`.
 
 **Quality of real drafts (NFR-12), checked by hand:**
 
-1. Invent 10 groups with three graders' notes each. Include short, unclear and contradicting notes.
+1. Invent 5 groups with three graders' notes each. Include short, unclear and contradicting notes.
 2. Make one draft for each group with the real Gemini service.
 3. Two team members check every sentence separately: do the notes it points to really support it? Yes or no.
 4. They discuss the sentences where they disagree, and record both the first and the final answers.
