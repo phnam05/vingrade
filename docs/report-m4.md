@@ -64,7 +64,7 @@ The four that matter most for us, from [the threat model](security/threat-model.
 ## 6. What is not covered
 
 - An administrator of the server can read everything. Only sign-in limits the number of attempts. Backups are not planned yet.
-- `main` is not protected on GitHub, because the repository is private on the free plan.
+- `main` is not protected on GitHub. The team chose this. GitHub could protect it for free, because the repository is public.
 - The scans run by hand, except Ruff.
 
 ## 7. Contributions
