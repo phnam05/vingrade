@@ -345,3 +345,16 @@ Copy this for each entry:
 | What was wrong | The type checker found that the agent's change had left out the step that turns Gemini's answer into our own objects. The rubric form would have asked for another suggestion instead of saving, because it had no address of its own; the agent saw this while planning the page, and there is now a test for it |
 | How the instructions were refined | All three AI features now share one function for the request and its errors, so a new one cannot forget the time limit or the handling of a strange answer |
 | Commit or pull request | [Pull request 19](https://github.com/phnam05/vingrade/pull/19) |
+
+## 2026-12-29: security scans, threat model, Docker files, demo data and speed (M4 and M5 preparation)
+
+| Field | Record |
+|---|---|
+| Person | Nam (first version), Kiên (check and corrections) |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | The M4 and M5 items of the course instructions, NFR-6, NFR-8, NFR-11 |
+| What was generated | Results of five scans, a threat model, drafts for the audit and the technical debt, a command for demo data, a speed test, an accessibility scan of 19 pages, a Dockerfile and a compose file |
+| How it was checked | The agent ran the scans, the speed test and the browser tests. It made a colour too light on purpose to see the accessibility scan fail. **The Docker files were never run**, because the computer has no Docker. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Kiên) |
+| What was wrong | The scanners found nothing serious, although the reviews of the last days had found real problems. The first speed test showed that the list of groups was slow (95% within 547 ms), because the caution signs loaded all marks for every grader. Found by the teammate: TO DO (Kiên) |
+| How the instructions were refined | The signs in the list are now only for instructors, as US-13 says. All requests: 95% within 211 ms instead of 439 ms on the same computer |
+| Commit or pull request | PRLINK |

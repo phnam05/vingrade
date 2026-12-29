@@ -60,6 +60,12 @@ There is no public registration. In a second terminal, create an instructor and 
 uv run vingrade create-instructor mai@example.com "Mai Tran"
 ```
 
+Or fill the app with an invented course in the middle of grading: 32 groups, 97 students and three graders. The command prints their passwords once:
+
+```bash
+uv run vingrade demo
+```
+
 Someone lost their password and has no instructor to ask? `uv run vingrade reset-link mai@example.com`.
 
 | Setting (environment variable) | Meaning |
@@ -70,6 +76,15 @@ Someone lost their password and has no instructor to ask? `uv run vingrade reset
 | `GEMINI_API_KEY` | Key for the AI features. Without it, everything else works. **Never put it in a file in this repository** |
 | `GEMINI_MODEL` | Another Gemini model than `gemini-3.8-flash` |
 | `VINGRADE_PRACTICE_AI` | `1` shows pretend AI texts that are clearly marked, to try the pages without a key. Nothing is sent |
+
+### With Docker
+
+**Not tried yet:** the files were written on a computer without Docker (task 21).
+
+```bash
+docker compose up --build
+docker compose exec app vingrade demo
+```
 
 ## Checking your code
 
@@ -91,3 +106,11 @@ uv run pytest -m browser
 ```
 
 To correct the formatting automatically, run `uv run ruff format .`
+
+Two more checks before a release:
+
+```bash
+uv run python tests/load/run.py    # speed with 10 graders at once (NFR-6)
+```
+
+The security scans are listed in [docs/security/sast.md](docs/security/sast.md).
