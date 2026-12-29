@@ -6,7 +6,15 @@ from types import TracebackType
 from typing import Protocol, Self
 from uuid import UUID
 
-from vingrade.grading.models import AccountLink, Course, Membership, SignIn, User
+from vingrade.grading.models import (
+    AccountLink,
+    Course,
+    GraderAssignment,
+    GradingSession,
+    Membership,
+    SignIn,
+    User,
+)
 
 
 class PasswordHasher(Protocol):
@@ -71,6 +79,32 @@ class Courses(Protocol):
     def membership(self, course_id: UUID, user_id: UUID) -> Membership | None: ...
 
     def memberships_of(self, user_id: UUID) -> Sequence[Membership]: ...
+
+    def delete_membership(self, membership: Membership) -> None: ...
+
+    def add_session(self, session: GradingSession) -> None: ...
+
+    def session(self, session_id: UUID) -> GradingSession | None: ...
+
+    def lock_session(self, session_id: UUID, *, shared: bool = False) -> None:
+        """Make other transactions wait. Many can hold a shared lock, only one a full lock.
+
+        Saving marks takes a shared lock. Changing the rubric, groups or graders takes a full
+        one, so the setup cannot change in the middle of saving a mark.
+        """
+        ...
+
+    def sessions_of(self, course_id: UUID) -> Sequence[GradingSession]: ...
+
+    def assignments_in(self, course_id: UUID, user_id: UUID) -> Sequence[GraderAssignment]: ...
+
+    def assignment(self, session_id: UUID, user_id: UUID) -> GraderAssignment | None: ...
+
+    def add_assignment(self, assignment: GraderAssignment) -> None: ...
+
+    def delete_assignment(self, assignment: GraderAssignment) -> None: ...
+
+    def graders_of(self, session_id: UUID) -> Sequence[User]: ...
 
 
 class UnitOfWork(Protocol):

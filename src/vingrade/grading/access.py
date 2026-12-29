@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from vingrade.grading.errors import NotAllowedError, NotFoundError
-from vingrade.grading.models import Course, Role, User
+from vingrade.grading.models import Course, GradingSession, Role, User
 from vingrade.grading.ports import UnitOfWork
 
 
@@ -32,3 +32,37 @@ def course_access(uow: UnitOfWork, user: User, course_id: UUID) -> CourseAccess:
     if course is None or membership is None:
         raise NotFoundError
     return CourseAccess(user=user, course=course, role=membership.role)
+
+
+@dataclass(frozen=True)
+class SessionAccess(CourseAccess):
+    """Proof that a user may open a grading session, and whether they mark in it."""
+
+    session: GradingSession
+    is_assigned: bool
+
+
+def session_access(uow: UnitOfWork, user: User, session_id: UUID) -> SessionAccess:
+    """Instructors of the course and the session's current graders may open it (BR-15)."""
+    session = uow.courses.session(session_id)
+    if session is None:
+        raise NotFoundError
+    course = course_access(uow, user, session.course_id)
+    is_assigned = uow.courses.assignment(session_id, user.id) is not None
+    if not course.is_instructor and not is_assigned:
+        raise NotFoundError
+    return SessionAccess(
+        user=user,
+        course=course.course,
+        role=course.role,
+        session=session,
+        is_assigned=is_assigned,
+    )
+
+
+def setup_access(uow: UnitOfWork, user: User, session_id: UUID) -> SessionAccess:
+    """For changing the setup: instructors only, and one change at a time."""
+    uow.courses.lock_session(session_id)
+    access = session_access(uow, user, session_id)
+    access.require_instructor()
+    return access
