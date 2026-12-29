@@ -15,7 +15,7 @@ from vingrade.grading import accounts
 from vingrade.grading.accounts import NewLink
 from vingrade.grading.courses import format_limit
 from vingrade.grading.models import User
-from vingrade.grading.ports import PasswordHasher, UnitOfWork
+from vingrade.grading.ports import Assistant, PasswordHasher, UnitOfWork
 from vingrade.grading.rubrics import format_points
 from vingrade.grading.scoring import mark_total, round_half_up
 from vingrade.web.settings import Settings
@@ -57,10 +57,16 @@ def get_hasher(request: Request) -> PasswordHasher:
     return hasher
 
 
+def get_assistant(request: Request) -> Assistant:
+    assistant: Assistant = request.app.state.assistant
+    return assistant
+
+
 Uow = Annotated[UnitOfWork, Depends(get_uow)]
 Now = Annotated[datetime, Depends(get_now)]
 AppSettings = Annotated[Settings, Depends(get_settings)]
 Hasher = Annotated[PasswordHasher, Depends(get_hasher)]
+Ai = Annotated[Assistant, Depends(get_assistant)]
 
 
 def get_user(request: Request, uow: Uow, now: Now) -> User:
