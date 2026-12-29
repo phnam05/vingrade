@@ -45,4 +45,24 @@ Everyone adds to `docs/ai-log.md` and the files in `docs/contributions/`, so Git
 
 ## Running the app
 
-There is no code yet. Task 03 adds the project skeleton and its commands.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python version for you.
+
+```bash
+uv sync --locked
+uv run uvicorn vingrade.web.app:app --reload
+```
+
+Then open <http://127.0.0.1:8000/health>. You should see `{"status":"ok"}`. Press Ctrl+C to stop.
+
+## Checking your code
+
+Run these before you push. GitHub runs the same commands on every pull request.
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy src
+uv run pytest --cov=vingrade --cov-fail-under=80
+```
+
+To correct the formatting automatically, run `uv run ruff format .`
