@@ -1,0 +1,31 @@
+# Start the app and its database with one command (NFR-11): docker compose up --build
+# For a trial on one computer. A public server also needs HTTPS and VINGRADE_SECURE_COOKIES=1.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vingrade
+      POSTGRES_DB: vingrade
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-only-for-local-trials}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vingrade"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://vingrade:${POSTGRES_PASSWORD:-only-for-local-trials}@db:5432/vingrade
+      VINGRADE_SECURE_COOKIES: ${VINGRADE_SECURE_COOKIES:-0}
+      VINGRADE_PUBLIC_URL: ${VINGRADE_PUBLIC_URL:-http://localhost:8000}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      VINGRADE_PRACTICE_AI: ${VINGRADE_PRACTICE_AI:-0}
+    ports:
+      - "127.0.0.1:8000:8000"
+volumes:
+  data:
