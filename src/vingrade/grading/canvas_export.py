@@ -58,6 +58,7 @@ class CanvasPlan:
     marks: list[str] = field(default_factory=list)
     unmatched: list[str] = field(default_factory=list)
     not_ready: list[str] = field(default_factory=list)
+    by_name: list[str] = field(default_factory=list)  # matched without an ID, for checking
     missing: list[str] = field(default_factory=list)  # in a finalised group, not in the file
 
     @property
@@ -91,11 +92,22 @@ def read_gradebook(text: str) -> Gradebook:
     return book
 
 
+def words(name: str) -> str:
+    """The words of a name in one order, so that "Le, Ha" is the same as "Ha Le"."""
+    return " ".join(sorted(re.findall(r"\w+", unicodedata.normalize("NFC", name.casefold()))))
+
+
 def name_key(name: str) -> str:
-    """Accents and the order of the words do not matter: "Lê, Hà" is the same as "Ha Le"."""
-    plain = unicodedata.normalize("NFD", name.casefold().replace("đ", "d"))
-    letters = "".join(one for one in plain if not unicodedata.combining(one))
-    return " ".join(sorted(re.findall(r"\w+", letters)))
+    """The same without accents, because accounts are often written without them."""
+    plain = unicodedata.normalize("NFD", words(name).replace("đ", "d"))
+    return words("".join(one for one in plain if not unicodedata.combining(one)))
+
+
+def same_name(one: str, other: str) -> bool:
+    """ "Lê Hà" is the same as "Ha Le", but not the same as "Lê Hạ"."""
+    if name_key(one) != name_key(other):
+        return False
+    return words(one) == words(other) or name_key(one) in (words(one), words(other))
 
 
 def contradicts(student: Student, canvas_id: str, school_id: str) -> bool:
@@ -106,43 +118,60 @@ def contradicts(student: Student, canvas_id: str, school_id: str) -> bool:
     )
 
 
-def match(gradebook: Gradebook, students: Sequence[Student]) -> list[Student | None]:
-    """By ID first. By name only if nobody else in the course or the file has that name."""
+@dataclass(frozen=True)
+class Match:
+    student: Student
+    by_name: bool
+
+
+def match(gradebook: Gradebook, students: Sequence[Student]) -> list[Match | None]:
+    """By ID first. By name only if nobody else in the course or the file has that name.
+
+    A wrong match is worse than none, so a student who fits two rows gets no mark in either.
+    """
     by_canvas = {one.canvas_id: one for one in students if one.canvas_id}
     by_school = {one.school_id: one for one in students if one.school_id}
     keys = Counter(name_key(one.name) for one in students)
     by_name = {key: one for one in students if keys[key := name_key(one.name)] == 1}
     in_file = Counter(name_key(gradebook.value(row, "Student")) for row in gradebook.students)
 
-    found: list[Student | None] = []
+    found: list[Match | None] = []
     for row in gradebook.students:
         canvas_id = gradebook.value(row, "ID").strip()
         school_id = gradebook.value(row, "SIS User ID").strip()
+        name = gradebook.value(row, "Student")
         student = by_canvas.get(canvas_id) or by_school.get(school_id)
-        if student is None:
-            key = name_key(gradebook.value(row, "Student"))
-            student = by_name.get(key) if in_file[key] == 1 else None
-        if student is not None and contradicts(student, canvas_id, school_id):
-            student = None
-        found.append(student)
-    return found
+        only_name = student is None
+        if student is None and in_file[name_key(name)] == 1:
+            student = by_name.get(name_key(name))
+            if student is not None and not same_name(student.name, name):
+                student = None
+        if student is None or contradicts(student, canvas_id, school_id):
+            found.append(None)
+        else:
+            found.append(Match(student, only_name))
+    uses = Counter(one.student.id for one in found if one)
+    return [one if one and uses[one.student.id] == 1 else None for one in found]
 
 
 def plan_export(gradebook: Gradebook, results: SessionResults) -> CanvasPlan:
     group_of = {one.id: group for group in results.groups for one in group.students}
     students = [one for group in results.groups for one in group.students]
     plan, seen = CanvasPlan(gradebook), set()
-    for row, student in zip(gradebook.students, match(gradebook, students), strict=True):
+    for row, found in zip(gradebook.students, match(gradebook, students), strict=True):
         mark = ""
         name = gradebook.value(row, "Student").strip()
-        if student is None:
+        if found is None:
             plan.unmatched.append(name)
         else:
+            student = found.student
             seen.add(student.id)
             if sheet := results.sheets.get(group_of[student.id].id):
                 mark = format_points(sheet.mark)
             else:
                 plan.not_ready.append(name)
+            if found.by_name:
+                plan.by_name.append(f"{name} = {student.name}, {group_of[student.id].name}")
         plan.marks.append(mark)
     plan.missing = [
         one.name for one in students if one.id not in seen and group_of[one.id].id in results.sheets

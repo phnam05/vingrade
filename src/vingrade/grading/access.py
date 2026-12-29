@@ -74,8 +74,13 @@ def may_see_marks(access: SessionAccess, own_mark: Mark | None) -> bool:
     Whoever is assigned to mark, also an instructor, sees nothing before submitting their own
     mark for the group. An instructor who does not mark in this session sees everything.
     """
+    return may_see_marks_after(access, own_mark.state if own_mark else None)
+
+
+def may_see_marks_after(access: SessionAccess, own_state: MarkState | None) -> bool:
+    """The same rule, for pages about many groups that only know the state of each own mark."""
     if access.is_assigned:
-        return own_mark is not None and own_mark.state is MarkState.SUBMITTED
+        return own_state is MarkState.SUBMITTED
     return access.is_instructor
 
 
