@@ -241,3 +241,16 @@ Copy this for each entry:
 | What was wrong | The first tests did not try a grader of the course who is not assigned to this session. The coverage report showed that this refusal was never tested. Found by the teammate: TO DO (Long) |
 | How the instructions were refined | A test for this case was added. An old password link now stops working when a grader joins another course, as the permission reviewer had pointed out. Three scenarios need marks or groups, so they are tested in later pull requests |
 | Commit or pull request | [Pull request 11](https://github.com/phnam05/vingrade/pull/11) |
+
+## 2026-12-29: rubric and its lock (US-03)
+
+| Field | Record |
+|---|---|
+| Person | Nam (first version), Long (check and corrections) |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | US-03, FR-4 and BR-7 from M1 |
+| What was generated | A rubric page with an editor, checks that list every mistake at once, the lock, the tables for groups and marks that the lock needs, and 33 tests |
+| How it was checked | The agent ran all checks and built a rubric with four criteria in a real browser. It broke four rules on purpose. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Long) |
+| What was wrong | One of the four deliberate mistakes was not noticed: no test covered levels sent in a different order. Later, the app failed in the browser. The agent blamed the automatic reload of the development server and changed the start command, but the error came back. The real cause was a leftover process from its own earlier test. Found by the teammate: TO DO (Long) |
+| How the instructions were refined | The missing test was added. The agent tested its claim about the reload, found it wrong, and undid the change. Lesson: read the error and test an explanation before writing it into the code |
+| Commit or pull request | [Pull request 12](https://github.com/phnam05/vingrade/pull/12) |

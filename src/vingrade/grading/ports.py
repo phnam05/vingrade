@@ -9,8 +9,11 @@ from uuid import UUID
 from vingrade.grading.models import (
     AccountLink,
     Course,
+    Criterion,
     GraderAssignment,
     GradingSession,
+    Group,
+    Mark,
     Membership,
     SignIn,
     User,
@@ -107,6 +110,32 @@ class Courses(Protocol):
     def graders_of(self, session_id: UUID) -> Sequence[User]: ...
 
 
+class Rubrics(Protocol):
+    def criteria(self, session_id: UUID) -> Sequence[Criterion]:
+        """The rubric in order, with the levels from low to high."""
+        ...
+
+    def replace(self, session_id: UUID, criteria: Sequence[Criterion]) -> None: ...
+
+
+class Groups(Protocol):
+    def add(self, group: Group) -> None: ...
+
+    def group(self, group_id: UUID) -> Group | None: ...
+
+    def groups_of(self, session_id: UUID) -> Sequence[Group]:
+        """In presentation order."""
+        ...
+
+
+class Marks(Protocol):
+    def add(self, mark: Mark) -> None: ...
+
+    def any_in_session(self, session_id: UUID) -> bool:
+        """Does any mark exist, including drafts?"""
+        ...
+
+
 class UnitOfWork(Protocol):
     """One database transaction. Everything is saved by `commit`, or nothing is."""
 
@@ -115,6 +144,15 @@ class UnitOfWork(Protocol):
 
     @property
     def courses(self) -> Courses: ...
+
+    @property
+    def rubrics(self) -> Rubrics: ...
+
+    @property
+    def groups(self) -> Groups: ...
+
+    @property
+    def marks(self) -> Marks: ...
 
     def commit(self) -> None: ...
 

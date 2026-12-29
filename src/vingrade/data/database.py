@@ -9,7 +9,13 @@ from alembic.config import Config
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from vingrade.data.repositories import SqlAccounts, SqlCourses
+from vingrade.data.repositories import (
+    SqlAccounts,
+    SqlCourses,
+    SqlGroups,
+    SqlMarks,
+    SqlRubrics,
+)
 
 
 class SqlUnitOfWork:
@@ -17,6 +23,9 @@ class SqlUnitOfWork:
 
     accounts: SqlAccounts
     courses: SqlCourses
+    rubrics: SqlRubrics
+    groups: SqlGroups
+    marks: SqlMarks
 
     def __init__(self, sessions: sessionmaker[Session]) -> None:
         self._sessions = sessions
@@ -25,6 +34,9 @@ class SqlUnitOfWork:
         self._session = self._sessions()
         self.accounts = SqlAccounts(self._session)
         self.courses = SqlCourses(self._session)
+        self.rubrics = SqlRubrics(self._session)
+        self.groups = SqlGroups(self._session)
+        self.marks = SqlMarks(self._session)
         return self
 
     def __exit__(

@@ -10,12 +10,14 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     MetaData,
+    Numeric,
     String,
     Table,
+    Text,
     UniqueConstraint,
     Uuid,
 )
-from sqlalchemy.orm import registry
+from sqlalchemy.orm import registry, relationship
 
 from vingrade.grading import models
 
@@ -29,6 +31,7 @@ metadata = MetaData(
     }
 )
 mapper = registry(metadata=metadata)
+points_type = Numeric(5, 2)
 
 
 def enum_type(kind: type[StrEnum]) -> Enum:
@@ -48,7 +51,14 @@ def id_column() -> Column[object]:
 
 def link_to(target: str, *, cascade: bool = False, index: bool = True) -> Column[object]:
     """A required foreign key, named after the table it points to."""
-    name = {"users": "user_id", "courses": "course_id", "sessions": "session_id"}[target]
+    name = {
+        "users": "user_id",
+        "courses": "course_id",
+        "sessions": "session_id",
+        "groups": "group_id",
+        "criteria": "criterion_id",
+        "marks": "mark_id",
+    }[target]
     rule = "CASCADE" if cascade else None
     return Column(
         name, Uuid, ForeignKey(f"{target}.id", ondelete=rule), nullable=False, index=index
@@ -131,6 +141,72 @@ grader_assignments = Table(
     UniqueConstraint("session_id", "user_id"),
 )
 
+criteria = Table(
+    "criteria",
+    metadata,
+    id_column(),
+    link_to("sessions", cascade=True),
+    Column("name", String(200), nullable=False),
+    Column("max_points", points_type, nullable=False),
+    Column("position", Integer, nullable=False),
+)
+
+levels = Table(
+    "levels",
+    metadata,
+    id_column(),
+    link_to("criteria", cascade=True),
+    Column("points", points_type, nullable=False),
+    Column("description", String(1000), nullable=False),
+)
+
+groups = Table(
+    "groups",
+    metadata,
+    id_column(),
+    link_to("sessions", cascade=True),
+    Column("name", String(200), nullable=False),
+    Column("position", Integer, nullable=False),
+    Column("presentation_seconds", Integer),
+    Column("qa_seconds", Integer),
+)
+
+students = Table(
+    "students",
+    metadata,
+    id_column(),
+    link_to("groups", cascade=True),
+    Column("name", String(200), nullable=False),
+    Column("position", Integer, nullable=False),
+    Column("canvas_id", String(100)),
+    Column("school_id", String(100)),
+)
+
+# No cascade on groups and criteria: the database refuses to delete anything that has a mark.
+marks = Table(
+    "marks",
+    metadata,
+    id_column(),
+    link_to("groups", index=False),
+    link_to("users"),
+    Column("state", enum_type(models.MarkState), nullable=False),
+    Column("overall_comment", Text, nullable=False),
+    Column("submitted_at", DateTime(timezone=True)),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+    UniqueConstraint("group_id", "user_id"),
+)
+
+criterion_scores = Table(
+    "criterion_scores",
+    metadata,
+    id_column(),
+    link_to("marks", cascade=True, index=False),
+    link_to("criteria"),
+    Column("points", points_type),
+    Column("comment", Text, nullable=False),
+    UniqueConstraint("mark_id", "criterion_id"),
+)
+
 mapper.map_imperatively(models.User, users)
 mapper.map_imperatively(models.AccountLink, account_links)
 mapper.map_imperatively(models.SignIn, sign_ins)
@@ -138,3 +214,34 @@ mapper.map_imperatively(models.Course, courses)
 mapper.map_imperatively(models.Membership, memberships)
 mapper.map_imperatively(models.GradingSession, sessions)
 mapper.map_imperatively(models.GraderAssignment, grader_assignments)
+mapper.map_imperatively(models.Level, levels)
+mapper.map_imperatively(
+    models.Criterion,
+    criteria,
+    properties={
+        "levels": relationship(
+            models.Level, order_by=levels.c.points, cascade="all, delete-orphan", lazy="selectin"
+        )
+    },
+)
+mapper.map_imperatively(models.Student, students)
+mapper.map_imperatively(
+    models.Group,
+    groups,
+    properties={
+        "students": relationship(
+            models.Student,
+            order_by=students.c.position,
+            cascade="all, delete-orphan",
+            lazy="selectin",
+        )
+    },
+)
+mapper.map_imperatively(models.CriterionScore, criterion_scores)
+mapper.map_imperatively(
+    models.Mark,
+    marks,
+    properties={
+        "scores": relationship(models.CriterionScore, cascade="all, delete-orphan", lazy="selectin")
+    },
+)

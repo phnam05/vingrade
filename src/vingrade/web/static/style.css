@@ -60,3 +60,9 @@ th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: lef
 th { font-size: 13px; color: var(--muted); }
 .num { text-align: right; }
 .scroll { overflow-x: auto; }
+fieldset { border: 1px solid var(--line); }
+legend { font-size: 13px; color: var(--muted); padding: 0 6px; }
+.grow { flex: 1; min-width: 240px; }
+.points { width: 100px; }
+.level { margin-top: 10px; }
+[readonly] { background: var(--bg); }
