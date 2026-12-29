@@ -254,3 +254,16 @@ Copy this for each entry:
 | What was wrong | One of the four deliberate mistakes was not noticed: no test covered levels sent in a different order. Later, the app failed in the browser. The agent blamed the automatic reload of the development server and changed the start command, but the error came back. The real cause was a leftover process from its own earlier test. Found by the teammate: TO DO (Long) |
 | How the instructions were refined | The missing test was added. The agent tested its claim about the reload, found it wrong, and undid the change. Lesson: read the error and test an explanation before writing it into the code |
 | Commit or pull request | [Pull request 12](https://github.com/phnam05/vingrade/pull/12) |
+
+## 2026-12-29: importing and correcting groups (US-04, US-05)
+
+| Field | Record |
+|---|---|
+| Person | Nam (first version), Long (check and corrections) |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | US-04, US-05 and the scenario about one group's time limit from US-02, with files from Canvas, Excel and other programs |
+| What was generated | A file reader, a preview before saving, pages for moving, merging, adding and removing, and 56 tests, including one with 97 students in 32 groups |
+| How it was checked | The agent ran all checks and imported an invented Canvas file with 98 rows in a real browser. It broke six rules on purpose, and a test noticed each one. The coverage report showed one case that was not tested, two people changing the same group at once, and a test was added. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Long) |
+| What was wrong | M1 does not say what happens to students whom Canvas lists without a group. As an error, they would stop the import of an unchanged Canvas file. The column names of the Canvas export come from the agent's knowledge and have not been compared with a real file. Found by the teammate: TO DO (Long) |
+| How the instructions were refined | Students without a group are now shown in the preview and not imported. Comparing with a real export is a step in task 14 |
+| Commit or pull request | PRLINK |
