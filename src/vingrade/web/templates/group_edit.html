@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block crumbs %}<a href="/courses/{{ access.course.id }}">{{ access.course.name }}</a> / <a href="/sessions/{{ access.session.id }}">{{ access.session.name }}</a> / <a href="/sessions/{{ access.session.id }}/groups">Groups</a>{% endblock %}
+{% block content %}
+<h1>{{ group.name }}</h1>
+{% if marked %}<p class="caution">This group already has marks. Students can be added, but not moved or removed, and the group cannot be merged.</p>{% endif %}
+<section class="card">
+  <h2>Students</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Student ID</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for student in group.students %}
+      <tr>
+        <td>{{ student.name }}</td><td>{{ student.school_id or "" }}</td>
+        <td class="actions">{% if not marked %}
+          {% if others %}<form method="post" action="/groups/{{ group.id }}/students/{{ student.id }}/move" class="inline"><select name="into" aria-label="Move {{ student.name }} to">{% for other in others %}<option value="{{ other.id }}">{{ other.name }}</option>{% endfor %}</select> <button class="btn">Move</button></form>{% endif %}
+          <form method="post" action="/groups/{{ group.id }}/students/{{ student.id }}/remove"><button class="btn danger" aria-label="Remove {{ student.name }}">Remove</button></form>
+        {% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <form method="post" action="/groups/{{ group.id }}/students" class="row">
+    <label>New student <input name="name" maxlength="200" required></label>
+    <label>Student ID (optional) <input name="school_id" maxlength="100"></label>
+    <button class="btn">Add student</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Name and own time limits</h2>
+  <form method="post" action="/groups/{{ group.id }}/edit" class="row">
+    <label>Name <input name="name" maxlength="200" value="{{ group.name }}" required></label>
+    <label>Presentation time <input name="presentation" size="8" placeholder="{{ access.session.presentation_seconds|limit }}" value="{{ '' if group.presentation_seconds is none else group.presentation_seconds|limit }}"></label>
+    <label>Q&amp;A time <input name="qa" size="8" placeholder="{{ access.session.qa_seconds|limit }}" value="{{ '' if group.qa_seconds is none else group.qa_seconds|limit }}"></label>
+    <button class="btn">Save</button>
+  </form>
+  <p class="muted">Leave a time empty to use the limit of the session.</p>
+</section>
+{% if others and not marked %}
+<section class="card">
+  <h2>Merge into another group</h2>
+  <form method="post" action="/groups/{{ group.id }}/merge" class="row">
+    <label>Move all students to <select name="into">{% for other in others %}<option value="{{ other.id }}">{{ other.name }}</option>{% endfor %}</select></label>
+    <button class="btn danger">Merge and remove {{ group.name }}</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

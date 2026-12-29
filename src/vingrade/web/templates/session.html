@@ -3,7 +3,19 @@
 {% block crumbs %}<a href="/">Courses</a> / <a href="/courses/{{ access.course.id }}">{{ access.course.name }}</a>{% endblock %}
 {% block content %}
 <h1>{{ access.session.name }}</h1>
-<p><a class="btn" href="/sessions/{{ access.session.id }}/rubric">Rubric</a></p>
+<p>
+  <a class="btn" href="/sessions/{{ access.session.id }}/rubric">Rubric</a>
+  {% if access.is_instructor %}<a class="btn" href="/sessions/{{ access.session.id }}/groups">Groups</a>{% endif %}
+</p>
+{% if groups %}
+<section class="card">
+  <h2>Presentation order</h2>
+  <table>
+    <thead><tr><th>Order</th><th>Group</th><th>Students</th></tr></thead>
+    <tbody>{% for group in groups %}<tr><td>{{ group.position }}</td><td>{{ group.name }}</td><td>{{ group.students|map(attribute="name")|join(", ") }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endif %}
 {% if access.is_instructor %}
 <section class="card">
   <h2>Graders</h2>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Groups{% endblock %}
+{% block crumbs %}<a href="/courses/{{ access.course.id }}">{{ access.course.name }}</a> / <a href="/sessions/{{ access.session.id }}">{{ access.session.name }}</a>{% endblock %}
+{% block content %}
+<h1>Groups</h1>
+<section class="card">
+  <h2>Import from a file</h2>
+  {% if locked %}
+  <p>Grading has started, so a file can no longer replace the groups. You can still correct them below.</p>
+  {% else %}
+  <form method="post" action="/sessions/{{ access.session.id }}/groups/preview" enctype="multipart/form-data" class="row">
+    <label>CSV file <input type="file" name="file" accept=".csv,text/csv" required></label>
+    <button class="btn primary">Check the file</button>
+  </form>
+  <p class="muted">Use the group file exported from Canvas as it is, or any CSV file with the columns <b>group</b> and <b>name</b> (and <b>student_id</b>, if you have it). Groups present in the order of the file. You see a preview before anything is saved.</p>
+  {% endif %}
+</section>
+{% if groups %}
+<section class="card">
+  <h2>{{ groups|length }} groups, {{ groups|map(attribute="students")|map("length")|sum }} students</h2>
+  <table>
+    <thead><tr><th>Order</th><th>Group</th><th>Students</th><th>Time limits</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for group in groups %}
+      <tr id="g{{ group.id }}">
+        <td>{{ group.position }}</td>
+        <td>{{ group.name }}</td>
+        <td>{{ group.students|map(attribute="name")|join(", ") }}</td>
+        <td>{% if group.presentation_seconds is not none or group.qa_seconds is not none %}{{ (access.session.presentation_seconds if group.presentation_seconds is none else group.presentation_seconds)|limit }} + {{ (access.session.qa_seconds if group.qa_seconds is none else group.qa_seconds)|limit }}{% endif %}</td>
+        <td class="actions">
+          <form method="post" action="/groups/{{ group.id }}/position"><input type="hidden" name="position" value="{{ group.position - 1 }}"><button class="btn" aria-label="Move {{ group.name }} up" {{ "disabled" if loop.first }}>↑</button></form>
+          <form method="post" action="/groups/{{ group.id }}/position"><input type="hidden" name="position" value="{{ group.position + 1 }}"><button class="btn" aria-label="Move {{ group.name }} down" {{ "disabled" if loop.last }}>↓</button></form>
+          <a class="btn" href="/groups/{{ group.id }}/edit" aria-label="Change {{ group.name }}">Change</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}
