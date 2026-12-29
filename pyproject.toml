@@ -46,7 +46,8 @@ follow_imports = "skip"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers --strict-config"
+addopts = "--strict-markers --strict-config -m 'not browser'"
+markers = ["browser: opens a real browser; run with `uv run pytest -m browser`"]
 
 [tool.coverage.run]
 branch = true

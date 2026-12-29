@@ -66,7 +66,7 @@ def confirm_import(session_id: UUID, uow: Uow, user: CurrentUser, text: Text = "
 def edit_page(request: Request, group_id: UUID, uow: Uow, user: CurrentUser) -> HTMLResponse:
     access, group = groups.group_setup(uow, user, group_id)
     others = [g for g in uow.groups.groups_of(access.session.id) if g is not group]
-    marked = bool(uow.marks.graders_with_marks(group_id))
+    marked = uow.marks.any_for_group(group_id)
     values: dict[str, Any] = {"access": access, "group": group, "others": others, "marked": marked}
     return page(request, "group_edit.html", **values)
 

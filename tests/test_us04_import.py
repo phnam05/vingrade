@@ -58,7 +58,7 @@ def test_import_a_valid_file(setup: Setup) -> None:
     assert len(groups) == 32
     assert sum(len(group.students) for group in groups) == 97
     grading_list = setup.as_("duc").get(f"/sessions/{setup.session.id}").text
-    places = [grading_list.index(f"<td>Group {n}</td>") for n in range(1, 33)]
+    places = [grading_list.index(f">Group {n}</a>") for n in range(1, 33)]
     assert places == sorted(places)
 
 

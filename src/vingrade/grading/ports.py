@@ -13,7 +13,9 @@ from vingrade.grading.models import (
     GraderAssignment,
     GradingSession,
     Group,
+    HistoryEntry,
     Mark,
+    MarkState,
     Membership,
     SignIn,
     User,
@@ -75,6 +77,10 @@ class Courses(Protocol):
 
     def course(self, course_id: UUID) -> Course | None: ...
 
+    def lock_course(self, course_id: UUID) -> None:
+        """Let only one change to the people of a course happen at a time."""
+        ...
+
     def courses_of(self, user_id: UUID) -> Sequence[tuple[Course, Membership]]: ...
 
     def add_membership(self, membership: Membership) -> None: ...
@@ -125,6 +131,10 @@ class Groups(Protocol):
         """Read the group again from the database, even if it was loaded before."""
         ...
 
+    def lock(self, group_id: UUID) -> None:
+        """Let only one change to this group's marks or result happen at a time."""
+        ...
+
     def groups_of(self, session_id: UUID) -> Sequence[Group]:
         """In presentation order."""
         ...
@@ -141,8 +151,34 @@ class Marks(Protocol):
         """Does any mark exist, including drafts?"""
         ...
 
-    def graders_with_marks(self, group_id: UUID) -> Sequence[User]:
-        """Who has a mark for this group, including drafts. Not what is in it."""
+    def any_for_group(self, group_id: UUID) -> bool:
+        """Does the group have any mark, including drafts?"""
+        ...
+
+    def own(self, group_id: UUID, user_id: UUID) -> Mark | None: ...
+
+    def submitted(self, group_id: UUID) -> Sequence[tuple[User, Mark]]:
+        """Submitted marks with their graders. Ask `may_see_marks` before calling this."""
+        ...
+
+    def count_submitted(self, group_id: UUID) -> int: ...
+
+    def counts_in_session(self, session_id: UUID) -> dict[UUID, int]:
+        """How many marks are submitted, for each group that has any."""
+        ...
+
+    def own_states(self, session_id: UUID, user_id: UUID) -> dict[UUID, MarkState]:
+        """The state of the user's own mark, for each group where they have one."""
+        ...
+
+
+class History(Protocol):
+    """There is no function to change or delete an entry, on purpose (US-11)."""
+
+    def add(self, entry: HistoryEntry) -> None: ...
+
+    def entries(self, group_id: UUID) -> Sequence[HistoryEntry]:
+        """Oldest first."""
         ...
 
 
@@ -163,6 +199,9 @@ class UnitOfWork(Protocol):
 
     @property
     def marks(self) -> Marks: ...
+
+    @property
+    def history(self) -> History: ...
 
     def commit(self) -> None: ...
 

@@ -47,9 +47,12 @@ def require_no_marks(uow: UnitOfWork, *groups: Group) -> None:
     """Members share one mark (BR-8), so a marked group must keep its members."""
     problems = []
     for group in groups:
-        names = [grader.name for grader in uow.marks.graders_with_marks(group.id)]
+        names = [grader.name for grader, _ in uow.marks.submitted(group.id)]
         if names:
             problems.append(f"{group.name} already has marks from {', '.join(names)}.")
+        elif uow.marks.any_for_group(group.id):
+            # Drafts are private (BR-2), so the message does not say whose it is.
+            problems.append(f"A grader has already started to mark {group.name}.")
     if problems:
         raise RuleError(*problems)
 

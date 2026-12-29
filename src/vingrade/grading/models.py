@@ -163,3 +163,25 @@ class Mark:
     submitted_at: datetime | None = None
     scores: list[CriterionScore] = field(default_factory=list)
     id: UUID = field(default_factory=uuid4)
+
+
+class Action(StrEnum):
+    SUBMITTED = "submitted"
+    REVISED = "revised"
+
+
+type Values = dict[str, object]
+
+
+@dataclass(eq=False)
+class HistoryEntry:
+    """One change of a mark or result. Entries are only ever added (US-11)."""
+
+    group_id: UUID
+    user_id: UUID
+    action: Action
+    created_at: datetime
+    old_values: Values | None
+    new_values: Values
+    reason: str = ""
+    id: UUID = field(default_factory=uuid4)

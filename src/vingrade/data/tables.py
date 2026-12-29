@@ -17,6 +17,7 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import registry, relationship
 
 from vingrade.grading import models
@@ -207,6 +208,20 @@ criterion_scores = Table(
     UniqueConstraint("mark_id", "criterion_id"),
 )
 
+# The database itself refuses to change or delete these rows (see migration 0004).
+history = Table(
+    "history",
+    metadata,
+    id_column(),
+    link_to("groups"),
+    link_to("users", index=False),
+    Column("action", enum_type(models.Action), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("old_values", JSONB(none_as_null=True)),
+    Column("new_values", JSONB, nullable=False),
+    Column("reason", Text, nullable=False),
+)
+
 mapper.map_imperatively(models.User, users)
 mapper.map_imperatively(models.AccountLink, account_links)
 mapper.map_imperatively(models.SignIn, sign_ins)
@@ -245,3 +260,4 @@ mapper.map_imperatively(
         "scores": relationship(models.CriterionScore, cascade="all, delete-orphan", lazy="selectin")
     },
 )
+mapper.map_imperatively(models.HistoryEntry, history)

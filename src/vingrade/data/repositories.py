@@ -15,7 +15,9 @@ from vingrade.grading.models import (
     GraderAssignment,
     GradingSession,
     Group,
+    HistoryEntry,
     Mark,
+    MarkState,
     Membership,
     SignIn,
     User,
@@ -104,6 +106,11 @@ class SqlCourses:
 
     def course(self, course_id: UUID) -> Course | None:
         return self._session.get(Course, course_id)
+
+    def lock_course(self, course_id: UUID) -> None:
+        self._session.execute(
+            select(t.courses.c.id).where(t.courses.c.id == course_id).with_for_update()
+        )
 
     def courses_of(self, user_id: UUID) -> Sequence[tuple[Course, Membership]]:
         rows = self._session.execute(
@@ -215,6 +222,11 @@ class SqlGroups:
             select(Group).where(t.groups.c.id == group_id).execution_options(populate_existing=True)
         )
 
+    def lock(self, group_id: UUID) -> None:
+        self._session.execute(
+            select(t.groups.c.id).where(t.groups.c.id == group_id).with_for_update()
+        )
+
     def groups_of(self, session_id: UUID) -> Sequence[Group]:
         return self._session.scalars(
             select(Group).where(t.groups.c.session_id == session_id).order_by(t.groups.c.position)
@@ -246,10 +258,65 @@ class SqlMarks:
         )
         return found is not None
 
-    def graders_with_marks(self, group_id: UUID) -> Sequence[User]:
-        return self._session.scalars(
-            select(User)
+    def any_for_group(self, group_id: UUID) -> bool:
+        marks = t.marks
+        found = select(marks.c.id).where(marks.c.group_id == group_id).limit(1)
+        return self._session.scalar(found) is not None
+
+    def own(self, group_id: UUID, user_id: UUID) -> Mark | None:
+        return self._session.scalar(
+            select(Mark)
+            .where(t.marks.c.group_id == group_id, t.marks.c.user_id == user_id)
+            .execution_options(populate_existing=True)
+        )
+
+    def submitted(self, group_id: UUID) -> Sequence[tuple[User, Mark]]:
+        rows = self._session.execute(
+            select(User, Mark)
             .join(t.marks, t.marks.c.user_id == t.users.c.id)
-            .where(t.marks.c.group_id == group_id)
-            .order_by(t.users.c.name)
+            .where(t.marks.c.group_id == group_id, t.marks.c.state == MarkState.SUBMITTED)
+            .order_by(t.users.c.name, t.users.c.id)
+        )
+        return [(user, mark) for user, mark in rows]
+
+    def count_submitted(self, group_id: UUID) -> int:
+        return (
+            self._session.scalar(
+                select(func.count())
+                .select_from(t.marks)
+                .where(t.marks.c.group_id == group_id, t.marks.c.state == MarkState.SUBMITTED)
+            )
+            or 0
+        )
+
+    def counts_in_session(self, session_id: UUID) -> dict[UUID, int]:
+        rows = self._session.execute(
+            select(t.marks.c.group_id, func.count())
+            .join(t.groups, t.groups.c.id == t.marks.c.group_id)
+            .where(t.groups.c.session_id == session_id, t.marks.c.state == MarkState.SUBMITTED)
+            .group_by(t.marks.c.group_id)
+        )
+        return {group_id: count for group_id, count in rows}
+
+    def own_states(self, session_id: UUID, user_id: UUID) -> dict[UUID, MarkState]:
+        rows = self._session.execute(
+            select(t.marks.c.group_id, t.marks.c.state)
+            .join(t.groups, t.groups.c.id == t.marks.c.group_id)
+            .where(t.groups.c.session_id == session_id, t.marks.c.user_id == user_id)
+        )
+        return {group_id: state for group_id, state in rows}
+
+
+class SqlHistory:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def add(self, entry: HistoryEntry) -> None:
+        self._session.add(entry)
+
+    def entries(self, group_id: UUID) -> Sequence[HistoryEntry]:
+        return self._session.scalars(
+            select(HistoryEntry)
+            .where(t.history.c.group_id == group_id)
+            .order_by(t.history.c.created_at)
         ).all()

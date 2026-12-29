@@ -84,6 +84,7 @@ def add_grader(
 ) -> NewLink | None:
     """Add a grader at any time (BR-15). A new person gets an account and an activation link."""
     access = setup_access(uow, actor, session_id)
+    uow.courses.lock_course(access.course.id)  # a membership is shared by all sessions
     email = clean_email(email)
     grader = uow.accounts.user_by_email(email)
     link = None
@@ -106,6 +107,7 @@ def add_grader(
 def remove_grader(uow: UnitOfWork, actor: User, session_id: UUID, grader_id: UUID) -> None:
     """Take away access. Marks that were already submitted stay and still count (BR-15)."""
     access = setup_access(uow, actor, session_id)
+    uow.courses.lock_course(access.course.id)  # a membership is shared by all sessions
     assignment = uow.courses.assignment(session_id, grader_id)
     membership = uow.courses.membership(access.course.id, grader_id)
     if assignment is None or membership is None:

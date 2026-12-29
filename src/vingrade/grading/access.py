@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from vingrade.grading.errors import NotAllowedError, NotFoundError
-from vingrade.grading.models import Course, GradingSession, Role, User
+from vingrade.grading.models import Course, GradingSession, Group, Mark, MarkState, Role, User
 from vingrade.grading.ports import UnitOfWork
 
 
@@ -66,3 +66,22 @@ def setup_access(uow: UnitOfWork, user: User, session_id: UUID) -> SessionAccess
     access = session_access(uow, user, session_id)
     access.require_instructor()
     return access
+
+
+def may_see_marks(access: SessionAccess, own_mark: Mark | None) -> bool:
+    """The rule for independent grading (BR-1). Every page that shows marks must ask this.
+
+    Whoever is assigned to mark, also an instructor, sees nothing before submitting their own
+    mark for the group. An instructor who does not mark in this session sees everything.
+    """
+    if access.is_assigned:
+        return own_mark is not None and own_mark.state is MarkState.SUBMITTED
+    return access.is_instructor
+
+
+def group_access(uow: UnitOfWork, user: User, group_id: UUID) -> tuple[SessionAccess, Group]:
+    """For opening a group. The group's own session decides who may."""
+    group = uow.groups.group(group_id)
+    if group is None:
+        raise NotFoundError
+    return session_access(uow, user, group.session_id), group
