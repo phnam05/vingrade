@@ -11,8 +11,11 @@ from vingrade.data import tables as t
 from vingrade.grading.models import (
     AccountLink,
     Course,
+    Criterion,
     GraderAssignment,
     GradingSession,
+    Group,
+    Mark,
     Membership,
     SignIn,
     User,
@@ -180,3 +183,54 @@ class SqlCourses:
             .where(t.grader_assignments.c.session_id == session_id)
             .order_by(t.users.c.name, t.users.c.email)
         ).all()
+
+
+class SqlRubrics:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def criteria(self, session_id: UUID) -> Sequence[Criterion]:
+        return self._session.scalars(
+            select(Criterion)
+            .where(t.criteria.c.session_id == session_id)
+            .order_by(t.criteria.c.position)
+        ).all()
+
+    def replace(self, session_id: UUID, criteria: Sequence[Criterion]) -> None:
+        for old in self.criteria(session_id):
+            self._session.delete(old)
+        self._session.flush()
+        self._session.add_all(criteria)
+
+
+class SqlGroups:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def add(self, group: Group) -> None:
+        self._session.add(group)
+
+    def group(self, group_id: UUID) -> Group | None:
+        return self._session.get(Group, group_id)
+
+    def groups_of(self, session_id: UUID) -> Sequence[Group]:
+        return self._session.scalars(
+            select(Group).where(t.groups.c.session_id == session_id).order_by(t.groups.c.position)
+        ).all()
+
+
+class SqlMarks:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def add(self, mark: Mark) -> None:
+        self._session.add(mark)
+
+    def any_in_session(self, session_id: UUID) -> bool:
+        found = self._session.scalar(
+            select(t.marks.c.id)
+            .join(t.groups, t.groups.c.id == t.marks.c.group_id)
+            .where(t.groups.c.session_id == session_id)
+            .limit(1)
+        )
+        return found is not None
