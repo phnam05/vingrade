@@ -211,12 +211,23 @@ class SqlGroups:
         self._session.add(group)
 
     def group(self, group_id: UUID) -> Group | None:
-        return self._session.get(Group, group_id)
+        return self._session.scalar(
+            select(Group).where(t.groups.c.id == group_id).execution_options(populate_existing=True)
+        )
 
     def groups_of(self, session_id: UUID) -> Sequence[Group]:
         return self._session.scalars(
             select(Group).where(t.groups.c.session_id == session_id).order_by(t.groups.c.position)
         ).all()
+
+    def replace(self, session_id: UUID, groups: Sequence[Group]) -> None:
+        for old in self.groups_of(session_id):
+            self._session.delete(old)
+        self._session.flush()
+        self._session.add_all(groups)
+
+    def delete(self, group: Group) -> None:
+        self._session.delete(group)
 
 
 class SqlMarks:
@@ -234,3 +245,11 @@ class SqlMarks:
             .limit(1)
         )
         return found is not None
+
+    def graders_with_marks(self, group_id: UUID) -> Sequence[User]:
+        return self._session.scalars(
+            select(User)
+            .join(t.marks, t.marks.c.user_id == t.users.c.id)
+            .where(t.marks.c.group_id == group_id)
+            .order_by(t.users.c.name)
+        ).all()
