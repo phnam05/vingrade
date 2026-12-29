@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from vingrade.data.database import SqlUnitOfWork
@@ -16,12 +16,15 @@ from vingrade.grading.courses import format_limit
 from vingrade.grading.models import User
 from vingrade.grading.ports import PasswordHasher, UnitOfWork
 from vingrade.grading.rubrics import format_points
+from vingrade.grading.scoring import mark_total, round_half_up
 from vingrade.web.settings import Settings
 
 COOKIE = "vingrade_session"
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 templates.env.filters["limit"] = format_limit
 templates.env.filters["points"] = format_points
+templates.env.filters["total"] = mark_total
+templates.env.filters["rounded"] = lambda value: format_points(round_half_up(value))
 
 
 class NotSignedInError(Exception):
@@ -87,3 +90,23 @@ def show_link(request: Request, settings: Settings, link: NewLink, back: str) ->
     base = settings.public_url or str(request.base_url).rstrip("/")
     address = f"{base}/link/{link.token}"
     return page(request, "new_link.html", link=link, address=address, back=back)
+
+
+def wants_json(request: Request) -> bool:
+    """Our scripts ask for JSON. Links and normal forms get a page."""
+    return "application/json" in request.headers.get("accept", "")
+
+
+def problem(request: Request, status: int, title: str, problems: list[str]) -> Response:
+    if wants_json(request):
+        return JSONResponse({"problems": problems}, status)
+    return page(request, "problem.html", status, title=title, problems=problems)
+
+
+async def form_fields(request: Request) -> list[tuple[str, str]]:
+    """The text fields of a form, in the order of the page."""
+    form = await request.form()
+    return [(name, value) for name, value in form.multi_items() if isinstance(value, str)]
+
+
+Fields = Annotated[list[tuple[str, str]], Depends(form_fields)]

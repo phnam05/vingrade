@@ -2,27 +2,20 @@
 
 import re
 from collections.abc import Iterable
-from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, Response
 
 from vingrade.grading import rubrics
 from vingrade.grading.access import session_access
 from vingrade.grading.errors import RuleError
 from vingrade.grading.rubrics import CriterionInput, LevelInput
-from vingrade.web.deps import CurrentUser, Uow, go, page
+from vingrade.web.deps import CurrentUser, Fields, Uow, go, page
 
 router = APIRouter()
 CRITERION_FIELD = re.compile(r"c([0-9]{1,4})-(name|max)")
 LEVEL_FIELD = re.compile(r"c([0-9]{1,4})-l([0-9]{1,4})-(points|description)")
-
-
-async def form_fields(request: Request) -> list[tuple[str, str]]:
-    """The text fields of a form, in the order of the page."""
-    form = await request.form()
-    return [(name, value) for name, value in form.multi_items() if isinstance(value, str)]
 
 
 def read_rubric(fields: Iterable[tuple[str, str]]) -> list[CriterionInput]:
@@ -40,9 +33,6 @@ def read_rubric(fields: Iterable[tuple[str, str]]) -> list[CriterionInput]:
                 criteria.setdefault(found[1], CriterionInput()).levels.append(levels[key])
             setattr(levels[key], found[3], value)
     return list(criteria.values())
-
-
-Fields = Annotated[list[tuple[str, str]], Depends(form_fields)]
 
 
 @router.get("/sessions/{session_id}/rubric")

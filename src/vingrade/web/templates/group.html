@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% set access = view.access %}{% set group = view.group %}{% set mark = view.own_mark %}
+{% block title %}{{ view.group.name }}{% endblock %}
+{% block head %}<script src="/static/marking.js" defer></script>{% endblock %}
+{% block crumbs %}<a href="/courses/{{ view.access.course.id }}">{{ view.access.course.name }}</a> / <a href="/sessions/{{ view.access.session.id }}">{{ view.access.session.name }}</a>{% endblock %}
+{% block tools %}<button type="button" class="btn" id="timer" data-group="{{ view.group.id }}" data-talk="{{ view.limits[0] }}" data-qa="{{ view.limits[1] }}" title="Start, go to Q&amp;A, stop">Timer {{ view.limits[0]|limit }}</button>{% endblock %}
+{% block content %}
+<nav class="between" aria-label="Groups">
+  <span>{% if view.previous %}<a href="/groups/{{ view.previous.id }}">← {{ view.previous.name }}</a>{% endif %}</span>
+  <span>{% if view.next %}Next: <a href="/groups/{{ view.next.id }}">{{ view.next.name }} →</a>{% else %}This is the last group{% endif %}</span>
+</nav>
+<h1>{{ group.name }}{% if mark %} <span class="badge {{ 'ok' if mark.state == 'submitted' else 'warn' }}" id="state">{{ mark.state }}</span>{% endif %}</h1>
+<p class="muted">{{ group.students|map(attribute="name")|join(" · ") }}</p>
+
+{% if access.is_assigned %}
+{% if not view.criteria %}<p>There is no rubric yet.</p>{% else %}
+<form method="post" action="/groups/{{ group.id }}/mark" class="card" id="mark" data-submitted="{{ 'yes' if mark and mark.state == 'submitted' else 'no' }}">
+  <input type="hidden" name="grader" value="{{ user.id }}">
+  {% for criterion in view.criteria %}
+  {% set score = (mark.scores|selectattr("criterion_id", "equalto", criterion.id)|first) if mark else none %}
+  <fieldset class="criterion">
+    <legend>{{ criterion.name }} <span class="muted">/ {{ criterion.max_points|points }}</span></legend>
+    <div class="levels">
+      {% for level in criterion.levels %}
+      <label class="lvl"><input type="radio" name="points-{{ criterion.id }}" value="{{ level.points|points }}" {{ "checked" if score and score.points == level.points }}><b>{{ level.points|points }}</b> {{ level.description }}</label>
+      {% endfor %}
+    </div>
+    <textarea name="comment-{{ criterion.id }}" rows="2" maxlength="5000" aria-label="Comment on {{ criterion.name }}" placeholder="Comment (optional)">
+{{ score.comment if score else "" }}</textarea>
+  </fieldset>
+  {% endfor %}
+  <label>Overall comment <textarea name="overall" rows="3" maxlength="5000">
+{{ mark.overall_comment if mark else "" }}</textarea></label>
+  <div class="footer">
+    <span class="total"><output id="total"></output></span> <span class="muted">/ {{ view.criteria|sum(attribute="max_points")|points }}</span>
+    <span id="status" role="status" class="muted grow"></span>
+    <noscript><button class="btn">Save</button></noscript>
+    <button class="btn primary" name="submit" value="yes" id="submit" {{ "hidden" if mark and mark.state == "submitted" }}>Submit</button>
+  </div>
+  <p class="muted">{% if mark and mark.state == "submitted" %}You can still change your mark. Every change is saved at once and recorded.{% else %}Your draft is saved by itself and only you can see it. After submitting, you can change your mark but not withdraw it.{% endif %}</p>
+</form>
+{% endif %}
+{% endif %}
+
+{% if view.summary is none %}
+<p>{% if view.submitted_count == 1 %}1 mark has been submitted.{% else %}{{ view.submitted_count }} marks have been submitted.{% endif %} You will see the marks after you submit yours.</p>
+{% else %}
+<section class="card">
+  <h2>Submitted marks</h2>
+  {% if view.summary.marks %}
+  <div class="scroll"><table>
+    <thead><tr><th>Grader</th>{% for criterion in view.criteria %}<th class="num">{{ criterion.name }} / {{ criterion.max_points|points }}</th>{% endfor %}<th class="num">Total</th></tr></thead>
+    <tbody>
+    {% for grader, one in view.summary.marks %}
+      <tr><td>{{ grader.name }}{% if grader.id == user.id %} (you){% endif %}</td>
+      {% for criterion in view.criteria %}<td class="num">{{ (one.scores|selectattr("criterion_id", "equalto", criterion.id)|first).points|points }}</td>{% endfor %}
+      <td class="num">{{ one|total|points }}</td></tr>
+    {% endfor %}
+      <tr class="average"><td>Average</td>{% for criterion in view.criteria %}<td class="num">{{ view.summary.criterion_averages[criterion.id]|rounded }}</td>{% endfor %}<td class="num" id="average">{{ view.summary.average|rounded }}</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Comments</h3>
+  {% for grader, one in view.summary.marks %}
+  <p><b>{{ grader.name }}</b></p>
+  <ul>
+    {% for criterion in view.criteria %}{% set text = (one.scores|selectattr("criterion_id", "equalto", criterion.id)|first).comment %}{% if text %}<li><span class="muted">{{ criterion.name }}:</span> {{ text }}</li>{% endif %}{% endfor %}
+    {% if one.overall_comment %}<li>{{ one.overall_comment }}</li>{% endif %}
+  </ul>
+  {% endfor %}
+  {% else %}<p>No marks have been submitted yet.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

@@ -49,7 +49,15 @@ def session_page(request: Request, session_id: UUID, uow: Uow, user: CurrentUser
     access = session_access(uow, user, session_id)
     graders = uow.courses.graders_of(session_id)
     groups = uow.groups.groups_of(session_id)
-    return page(request, "session.html", access=access, graders=graders, groups=groups)
+    return page(
+        request,
+        "session.html",
+        access=access,
+        graders=graders,
+        groups=groups,
+        counts=uow.marks.counts_in_session(session_id),
+        own=uow.marks.own_states(session_id, user.id) if access.is_assigned else {},
+    )
 
 
 @router.post("/sessions/{session_id}")

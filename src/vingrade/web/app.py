@@ -13,8 +13,8 @@ from starlette.exceptions import HTTPException
 from vingrade.data.database import make_engine, make_sessions
 from vingrade.data.passwords import Argon2Hasher
 from vingrade.grading.errors import NotAllowedError, NotFoundError, RuleError
-from vingrade.web import account_routes, course_routes, group_routes, rubric_routes
-from vingrade.web.deps import NotSignedInError, go, page, utc_now
+from vingrade.web import account_routes, course_routes, group_routes, marking_routes, rubric_routes
+from vingrade.web.deps import NotSignedInError, go, problem, utc_now
 from vingrade.web.settings import Settings
 
 SECURITY_HEADERS = {
@@ -38,9 +38,7 @@ async def protect(
 ) -> Response:
     """Refuse changes sent by other websites, and add security headers to every answer."""
     if request.method not in ("GET", "HEAD", "OPTIONS") and not same_site(request):
-        response: Response = page(
-            request, "problem.html", 403, title="Refused", problems=["Open VinGrade and try again."]
-        )
+        response: Response = problem(request, 403, "Refused", ["Open VinGrade and try again."])
     else:
         response = await call_next(request)
     response.headers.update(SECURITY_HEADERS)
@@ -54,27 +52,27 @@ def show_not_signed_in(request: Request, error: Exception) -> Response:
     if request.method == "GET":
         return go("/sign-in")
     problems = ["You are not signed in any more. Sign in and try again."]
-    return page(request, "problem.html", 401, title="Not signed in", problems=problems)
+    return problem(request, 401, "Not signed in", problems)
 
 
 def show_not_found(request: Request, error: Exception) -> Response:
-    return page(request, "problem.html", 404, title="Not found", problems=[NOT_FOUND])
+    return problem(request, 404, "Not found", [NOT_FOUND])
 
 
 def show_not_allowed(request: Request, error: Exception) -> Response:
-    return page(request, "problem.html", 403, title="Not allowed", problems=[str(error)])
+    return problem(request, 403, "Not allowed", [str(error)])
 
 
 def show_rule(request: Request, error: Exception) -> Response:
     problems = error.problems if isinstance(error, RuleError) else [str(error)]
-    return page(request, "problem.html", 400, title="That did not work", problems=problems)
+    return problem(request, 400, "That did not work", problems)
 
 
 def show_http_error(request: Request, error: Exception) -> Response:
     status = error.status_code if isinstance(error, HTTPException) else 500
     if status == 404:
         return show_not_found(request, error)
-    return page(request, "problem.html", status, title="Problem", problems=["Please try again."])
+    return problem(request, status, "Problem", ["Please try again."])
 
 
 def create_app(settings: Settings) -> FastAPI:
@@ -99,6 +97,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(course_routes.router)
     app.include_router(rubric_routes.router)
     app.include_router(group_routes.router)
+    app.include_router(marking_routes.router)
 
     @app.get("/health")
     def health() -> dict[str, str]:

@@ -68,3 +68,22 @@ legend { font-size: 13px; color: var(--muted); padding: 0 6px; }
 [readonly] { background: var(--bg); }
 .caution { padding: 10px 14px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); }
 .inline select { display: inline-block; width: auto; margin: 0; }
+.between { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.criterion { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 12px 0; }
+.criterion legend { font-size: 15px; font-weight: 700; color: var(--ink); padding: 0; }
+.levels { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.lvl { flex: 1 1 150px; border: 1px solid var(--edge); border-radius: 8px; padding: 7px 10px; margin: 0;
+  font-weight: 400; font-size: 13px; cursor: pointer; }
+.lvl:hover { border-color: var(--accent); }
+.lvl:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
+.lvl:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.footer { display: flex; align-items: center; gap: 12px; position: sticky; bottom: 0; padding: 12px 0;
+  background: var(--panel); border-top: 1px solid var(--line); }
+.total { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bad { color: var(--bad); }
+.average td { font-weight: 700; background: var(--bg); }
+h3 { font-size: 15px; margin: 16px 0 6px; }
+#timer { min-width: 130px; font-variant-numeric: tabular-nums; }
+#timer.talk { background: var(--ok-soft); color: var(--ok); }
+#timer.qa { background: var(--warn-soft); color: var(--warn); }
+#timer.over { background: var(--bad-soft); color: var(--bad); }

@@ -11,8 +11,16 @@
 <section class="card">
   <h2>Presentation order</h2>
   <table>
-    <thead><tr><th>Order</th><th>Group</th><th>Students</th></tr></thead>
-    <tbody>{% for group in groups %}<tr><td>{{ group.position }}</td><td>{{ group.name }}</td><td>{{ group.students|map(attribute="name")|join(", ") }}</td></tr>{% endfor %}</tbody>
+    <thead><tr><th>Order</th><th>Group</th><th>Students</th>{% if access.is_assigned %}<th>Your mark</th>{% endif %}<th>Submitted marks</th></tr></thead>
+    <tbody>{% for group in groups %}
+      <tr>
+        <td>{{ group.position }}</td>
+        <td><a href="/groups/{{ group.id }}">{{ group.name }}</a></td>
+        <td>{{ group.students|map(attribute="name")|join(", ") }}</td>
+        {% if access.is_assigned %}<td>{% set state = own.get(group.id) %}{% if state == "submitted" %}<span class="badge ok">submitted</span>{% elif state == "draft" %}<span class="badge warn">draft</span>{% else %}<span class="badge">not started</span>{% endif %}</td>{% endif %}
+        <td>{{ counts.get(group.id, 0) }}</td>
+      </tr>
+    {% endfor %}</tbody>
   </table>
 </section>
 {% endif %}
