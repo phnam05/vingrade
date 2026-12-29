@@ -305,4 +305,4 @@ Copy this for each entry:
 | How it was checked | The agent ran all checks and downloaded every kind of file in a real browser, with an invented gradebook. It broke six rules on purpose. A test noticed five; the sixth was harmless, because the same permission check runs a second time. Nam's own check: TO DO (Nam). Teammate's check: TO DO (Duy Anh) |
 | What was wrong | The agent had hidden the final mark from instructors who also mark, although M1 (section 3) lets every instructor see and export final marks. Its own test had confirmed the mistake. The columns of the Canvas gradebook come from the prototype and have not been compared with a real export. Found by the teammate: TO DO (Duy Anh) |
 | How the instructions were refined | The page and the test now follow M1. Comparing with a real export is a step in task 17 |
-| Commit or pull request | PRLINK |
+| Commit or pull request | [Pull request 16](https://github.com/phnam05/vingrade/pull/16) |
