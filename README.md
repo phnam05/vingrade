@@ -8,12 +8,12 @@ COMP5320 Advanced Software Engineering, team project, Track A.
 
 | Who | First: review M1, by Thu Dec 31 | Then |
 |---|---|---|
-| Long | [Task 01](tasks/01-review-m1.md), your part | [Task 02: check the architecture and UML](tasks/02-architecture.md), by Sat Jan 2 |
-| Kiên | [Task 01](tasks/01-review-m1.md), your part | [Task 03: check the skeleton and CI](tasks/03-skeleton-and-ci.md), by Sat Jan 2 |
-| Huy | [Task 01](tasks/01-review-m1.md), your part | [Task 04: complete the test strategy](tasks/04-test-strategy.md), by Sat Jan 2 |
-| Duy Anh | [Task 01](tasks/01-review-m1.md), your part | [Task 05: complete the milestone report](tasks/05-milestone-report.md), by Sun Jan 3 |
+| Long | [Task 01](tasks/01-review-m1.md), your part | [Task 02: check the architecture and UML](tasks/02-architecture.md), by Sat Jan 2. First version: [pull request 5](https://github.com/phnam05/vingrade/pull/5) |
+| Kiên | [Task 01](tasks/01-review-m1.md), your part | [Task 03: check the skeleton and CI](tasks/03-skeleton-and-ci.md), by Sat Jan 2. First version: [pull request 4](https://github.com/phnam05/vingrade/pull/4) |
+| Huy | [Task 01](tasks/01-review-m1.md), your part | [Task 04: complete the test strategy](tasks/04-test-strategy.md), by Sat Jan 2. First version: [pull request 6](https://github.com/phnam05/vingrade/pull/6) |
+| Duy Anh | [Task 01](tasks/01-review-m1.md), your part | [Task 05: complete the milestone report](tasks/05-milestone-report.md), by Sun Jan 3. First version: [pull request 7](https://github.com/phnam05/vingrade/pull/7) |
 
-All deadlines are at 23:59. Tasks 02 to 05 have a first version on their own branch, which you check and complete. Each task file says what to make, how to make it, how to check that it is right, and how to hand it back. New to the project? Read [the project guide](docs/project-guide.md) first (5 minutes).
+All deadlines are at 23:59. Tasks 02 to 05 have a first version on their own branch, which you check and complete. Open the pull request and click **Files changed** to read it. Each task file says what to make, how to make it, how to check that it is right, and how to hand it back. New to the project? Read [the project guide](docs/project-guide.md) first (5 minutes).
 
 ## Working with your AI agent
 
