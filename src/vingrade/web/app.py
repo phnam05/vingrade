@@ -16,6 +16,7 @@ from vingrade.grading.errors import NotAllowedError, NotFoundError, RuleError
 from vingrade.web import (
     account_routes,
     course_routes,
+    export_routes,
     group_routes,
     marking_routes,
     result_routes,
@@ -106,6 +107,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(group_routes.router)
     app.include_router(marking_routes.router)
     app.include_router(result_routes.router)
+    app.include_router(export_routes.router)
 
     @app.get("/health")
     def health() -> dict[str, str]:

@@ -5,7 +5,8 @@
 <h1>{{ access.session.name }}</h1>
 <p>
   <a class="btn" href="/sessions/{{ access.session.id }}/rubric">Rubric</a>
-  {% if access.is_instructor %}<a class="btn" href="/sessions/{{ access.session.id }}/groups">Groups</a>{% endif %}
+  {% if access.is_instructor %}<a class="btn" href="/sessions/{{ access.session.id }}/groups">Groups</a>
+  <a class="btn" href="/sessions/{{ access.session.id }}/results">Results and export</a>{% endif %}
 </p>
 {% if groups %}
 <section class="card">

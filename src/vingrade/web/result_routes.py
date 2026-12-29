@@ -44,18 +44,16 @@ def show_group(
 ) -> HTMLResponse:
     """The group page, with the result for people who may see the marks."""
     view = marking.view_group(uow, user, group_id)
-    result = uow.results.result(group_id)
     values: dict[str, object] = {
         "view": view,
         "finalised": uow.results.is_finalised(group_id),
+        "final": results.view_final(uow, view),
         "typed": {},
     }
     if view.summary is not None:
-        values["result"] = result
+        values["result"] = uow.results.result(group_id)
         values["seen"] = results.version_of(view.summary)
         values["missing"] = results.missing_graders(uow, view.access.session.id, view.summary)
-        if result is not None:
-            values["final"] = results.final_mark(result, view.criteria, view.summary)
     return page(request, "group.html", status, **(values | more))
 
 

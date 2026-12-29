@@ -74,12 +74,13 @@
 </section>
 {% endif %}
 
-{% if finalised and final %}
+{% if final %}
 <section class="card" id="result">
-  <h2>Final mark: <span id="final-mark">{{ final.total|rounded }}</span> / {{ view.criteria|sum(attribute="max_points")|points }}</h2>
-  <p>{% for criterion in view.criteria %}{{ criterion.name }} {{ final.scores[criterion.id]|rounded }}{{ " · " if not loop.last }}{% endfor %}</p>
-  {% if result.change_reason %}<p class="muted">Differs from the average: {{ result.change_reason }}</p>{% endif %}
-  <p class="comment">{{ result.final_comment }}</p>
+  <h2>Final mark: <span id="final-mark">{{ final.mark.total|rounded }}</span> / {{ view.criteria|sum(attribute="max_points")|points }}</h2>
+  <p>{% for criterion in view.criteria %}{{ criterion.name }} {{ final.mark.scores[criterion.id]|rounded }}{{ " · " if not loop.last }}{% endfor %}</p>
+  {% if final.change_reason %}<p class="muted">Differs from the average: {{ final.change_reason }}</p>{% endif %}
+  <p class="comment">{{ final.comment }}</p>
+  {% if access.is_instructor %}<p><a class="btn" href="/groups/{{ group.id }}/sheet">Download the feedback sheet</a></p>{% endif %}
 </section>
 {% endif %}
 
