@@ -31,3 +31,9 @@ Rows up to 29 December were summarised by Claude Code from Nam's messages in the
 | Dec 29 | Nam | Correction | Left it unclear what happens when graders change during a session | Changing people and groups must be flexible | BR-15 and two scenarios |
 | Dec 29 | Nam | Accepted | Proposed SQLAlchemy, Alembic and Jinja2; a rounding note; keeping an AI draft with a warning when notes change; a printable feedback page before PDF | Agreed to all | M1 version 1.3 and the architecture |
 | Dec 29 | Nam | Decision | | Keep a record of what people decided and corrected | This file |
+| Dec 29 | Nam | Decision | Suggested waiting for teammates until Jan 2 before finishing their parts | Do as much as possible now, so that the project is done early and teammates mainly review | Pull requests 5, 7 and 8; plan for the later milestones still to be agreed |
+| Dec 29 | Nam | Accepted | Proposed that an instructor can add or remove a single student, with removing refused once the group has marks | Agreed | M1 version 1.4 (US-05) |
+| Dec 29 | Nam | Accepted | Proposed PostgreSQL from the Python package `pixeltable-pgserver` for development and tests, instead of installing PostgreSQL or Docker | Agreed | Same setup for everyone and for CI |
+| Dec 29 | Nam | Accepted | Proposed leaving pull request 4 open and building each feature on top of the one before | Agreed | Teammates can still review before anything is merged |
+| Dec 29 | Nam | Accepted | Proposed who checks and owns which features: Kiên sign-in and permissions; Long course, rubric and groups; Huy marking, averages and timer; Duy Anh finalising, feedback sheets and export; Nam AI features | Agreed as a proposal. The teammates can change it | Named in each feature's task file |
+| Dec 29 | Nam | Accepted | Presented a plan of 12 pull requests for the whole app | Approved the plan | One pull request for each feature |

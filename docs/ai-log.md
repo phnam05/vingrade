@@ -189,3 +189,16 @@ Copy this for each entry:
 | What was wrong | The agent had put the 90% target of NFR-12 into M1 without asking Nam clearly. It proposed blocking people from rejoining as graders, which Nam rejected. It presented the timer as an open question, although the prototype already answered it. M1 did not say that graders can be changed during a session |
 | How the instructions were refined | "Panel" was replaced with plain words. Corrections and decisions by a person now go in the decision log (`AGENTS.md`, rule 10) |
 | Commit or pull request | The commit that added this entry, and pull requests [5](https://github.com/phnam05/vingrade/pull/5), [6](https://github.com/phnam05/vingrade/pull/6) and [7](https://github.com/phnam05/vingrade/pull/7) |
+
+## 2026-12-29: second check of the architecture, and proof that CI can fail
+
+| Field | Record |
+|---|---|
+| Person | Nam |
+| Agent and model | Claude Code, Claude Opus 5.6 |
+| What was specified | Explain the architecture in simple words, and do as much of the remaining M2 work as possible |
+| What was generated | Corrections to sections 3 and 5 of the architecture, two CI runs, and links to the first versions in the README |
+| How it was checked | The agent compared the architecture with M1. For CI, it broke a test on purpose: the pipeline failed at that test, and passed after the mistake was undone. Nam and the teammates have not checked the corrections yet |
+| What was wrong | The agent's first version let a removed grader who had already submitted see all marks, which contradicts BR-15. It also did not check that a group was still open when an AI draft was approved, so a finalised comment could change |
+| How the instructions were refined | The diagram now refuses graders who are not assigned to the session, and approval checks that the group is not finalised |
+| Commit or pull request | [Pull request 5](https://github.com/phnam05/vingrade/pull/5) and [pull request 8](https://github.com/phnam05/vingrade/pull/8) |
